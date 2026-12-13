@@ -173,78 +173,9 @@ const fadeInObserver = new IntersectionObserver((entries) => {
 }, observerOptions);
 
 // Add fade-in class to elements
-document.querySelectorAll('.section-header, .about-text, .award-card, .topic-card, .stat-card, .nuevo-text, .ai-card').forEach(el => {
+document.querySelectorAll('.section-header, .about-text, .topic-card, .stat-card, .nuevo-text, .ai-card').forEach(el => {
     el.classList.add('fade-in');
     fadeInObserver.observe(el);
-});
-
-// ===== Form Handling with Email Validation =====
-const contactForm = document.getElementById('contact-form');
-
-contactForm?.addEventListener('submit', function(e) {
-    const emailInput = this.querySelector('#email');
-    const email = emailInput.value.trim();
-    
-    // Email validation regex - checks for valid format with common domains
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|org|net|edu|gov|mil|co|io|ai|tech|info|biz|us|uk|ca|mx|es|de|fr|br|ar|cl|ve|co\.uk|com\.mx|com\.ar)$/i;
-    
-    if (!emailRegex.test(email)) {
-        e.preventDefault();
-        
-        // Show error message
-        let errorMsg = emailInput.parentElement.querySelector('.error-message');
-        if (!errorMsg) {
-            errorMsg = document.createElement('span');
-            errorMsg.className = 'error-message';
-            emailInput.parentElement.appendChild(errorMsg);
-        }
-        errorMsg.textContent = 'Please enter a valid email address (e.g., name@gmail.com)';
-        emailInput.classList.add('input-error');
-        emailInput.focus();
-        return false;
-    }
-    
-    // Clear any previous errors
-    const errorMsg = emailInput.parentElement.querySelector('.error-message');
-    if (errorMsg) errorMsg.remove();
-    emailInput.classList.remove('input-error');
-    
-    // Show sending state
-    const btn = this.querySelector('button[type="submit"]');
-    const originalText = btn.textContent;
-    btn.textContent = 'Sending...';
-    btn.disabled = true;
-});
-
-// Clear error on input
-document.getElementById('email')?.addEventListener('input', function() {
-    this.classList.remove('input-error');
-    const errorMsg = this.parentElement.querySelector('.error-message');
-    if (errorMsg) errorMsg.remove();
-});
-
-// Newsletter form
-const newsletterForm = document.querySelector('.newsletter-form');
-
-newsletterForm?.addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const btn = this.querySelector('button');
-    const input = this.querySelector('input');
-    const originalText = btn.textContent;
-    
-    btn.textContent = 'Subscribing...';
-    btn.disabled = true;
-    
-    setTimeout(() => {
-        btn.textContent = 'Subscribed! ✓';
-        input.value = '';
-        
-        setTimeout(() => {
-            btn.textContent = originalText;
-            btn.disabled = false;
-        }, 3000);
-    }, 1000);
 });
 
 // ===== Counter Animation =====
@@ -354,5 +285,3 @@ document.addEventListener('keydown', (e) => {
         closeLightbox();
     }
 });
-
-console.log('🚀 Beatris Mendez Gandica - Website loaded successfully!');
