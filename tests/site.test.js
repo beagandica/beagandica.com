@@ -132,3 +132,15 @@ test('page photos stay below 1 MB combined and below-the-fold images load lazily
         }
     }
 });
+
+test('the site deploys only after tests pass, never from pull requests, and never out of order', () => {
+    const workflow = readFileSync(path.join(root, '.github', 'workflows', 'static.yml'), 'utf8').replace(/\r\n/g, '\n');
+    const [settings, jobs] = workflow.split(/^jobs:\n/m);
+    const deploy = jobs.slice(jobs.search(/^  deploy:\n/m));
+    assert.match(jobs, /^  test:\n[\s\S]*?run: node --test tests\/site\.test\.js$/m);
+    assert.match(deploy, /^    needs: test$/m);
+    assert.match(deploy, /^    if: github\.event_name != 'pull_request'$/m);
+    // Workflow-level concurrency stops an older push from deploying after a newer one.
+    assert.match(settings, /^concurrency:\n  group: .*'pages-pr-\{0\}'.*\|\| 'pages' \}\}\n  cancel-in-progress: false$/m);
+    assert.doesNotMatch(jobs, /^\s+concurrency:/m);
+});

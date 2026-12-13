@@ -15,7 +15,7 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 - **First Venezuelan-American** to have a statue in the United States (Smithsonian AAAS IF/THEN Collection)
 - **10+ years** at Microsoft as a Program Manager
 - **Founder & CEO** of Nuevo Foundation (2018-present)
-- **International speaker** and STEM advocate
+- **International speaker** and STEM advocate, including GitHub Universe 2026 (Featured Speaker: I made my Octolamp think with GitHub Copilot CLI hooks and How to turn your team's repeated workflows into GitHub Copilot CLI skills)
 
 ## 🚀 Features
 
@@ -63,6 +63,9 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 
 ```
 beagandica.com/
+├── .github/
+│   └── workflows/
+│       └── static.yml  # Runs the tests, then deploys to GitHub Pages
 ├── index.html          # Main HTML file
 ├── styles.css          # All CSS styles and animations
 ├── script.js           # JavaScript functionality
@@ -70,7 +73,7 @@ beagandica.com/
 ├── tests/
 │   └── site.test.js    # Dependency-free content and asset regression tests
 ├── assets/
-│   └── images/         # Photos and graphics
+│   └── images/         # Photos and graphics (originals plus the WebP copies the page uses)
 │       ├── favicon.png
 │       ├── bea-prof-1.png
 │       ├── Bea NF_Meany_20250207.jpg
@@ -171,19 +174,20 @@ With Node.js installed, run:
 node --test tests\site.test.js
 ```
 
-The tests check translation coverage and English fallback consistency, local assets and anchor targets, the travel guide destination, sharing metadata, and a combined page-photo budget below 1 MB.
+The tests check translation coverage and English fallback consistency, local assets and anchor targets, the travel guide destination, sharing metadata, and a combined page-photo budget below 1 MB. GitHub Actions also runs them on every pull request and before every deploy.
 
 For browser changes, preview both languages on desktop, tablet, and a 320px-wide phone. Check menu expansion and Escape dismissal, the logo's return-to-top action, gallery images, language persistence, and reduced-motion behavior.
 
 ## 🌐 Deployment
 
 ### GitHub Pages
-This site is ready for deployment on GitHub Pages:
+The site deploys to `https://beagandica.com` with GitHub Actions (`.github/workflows/static.yml`):
 
-1. Push your code to a GitHub repository
-2. Go to Settings → Pages in your repository
-3. Select "Deploy from a branch" and choose "main"
-4. Your site will be available at `https://[username].github.io/[repository-name]`
+1. Every pull request to `main` runs the site tests.
+2. Every push to `main` runs the tests again. If they pass, the workflow publishes the site to GitHub Pages.
+3. If the tests fail, nothing is published.
+
+You can also start a deploy by hand from the **Actions** tab ("Run workflow"). The custom domain is set in `CNAME`.
 
 ### Other Hosting Options
 - **Netlify**: Drag and drop the project folder
@@ -204,7 +208,7 @@ While this is a personal portfolio website, contributions for bug fixes, improve
 
 **Bea Mendez Gandica**
 
-The best way to reach out is via **LinkedIn**: [Connect with Bea on LinkedIn](https://linkedin.com/in/beatrismendezgandica)
+The best way to reach out is via **LinkedIn**: [Connect with Bea on LinkedIn](https://www.linkedin.com/in/beagandica)
 
 ### Other Ways to Connect:
 - **Professional Speaking Inquiries**: Through LinkedIn messaging
@@ -214,7 +218,7 @@ The best way to reach out is via **LinkedIn**: [Connect with Bea on LinkedIn](ht
 ## 🙏 Acknowledgments
 
 - **Typography**: Google Fonts (Inter & Playfair Display)
-- **Icons**: Custom SVG icons and Font Awesome
+- **Icons**: Custom SVG icons and emoji
 - **Photography**: Professional photos from various events and sessions
 - **Inspiration**: The amazing students and communities that drive this mission
 

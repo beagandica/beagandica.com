@@ -773,44 +773,6 @@ section {
     color: var(--gray);
 }
 
-.awards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 24px;
-    margin-bottom: 60px;
-}
-
-.award-card {
-    background: var(--white);
-    padding: 32px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    transition: var(--transition);
-}
-
-.award-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-}
-
-.award-icon {
-    font-size: 2.5rem;
-    margin-bottom: 16px;
-}
-
-.award-card h3 {
-    font-family: 'Inter', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-    color: var(--dark);
-}
-
-.award-card p {
-    font-size: 14px;
-    color: var(--gray);
-}
-
 .featured-in {
     text-align: center;
 }
@@ -1300,58 +1262,6 @@ section {
     line-height: 1.5;
 }
 
-/* ===== Newsletter Section ===== */
-.newsletter {
-    background: var(--gradient);
-    padding: 80px 0;
-}
-
-.newsletter-content {
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.newsletter h2 {
-    color: var(--white);
-    margin-bottom: 16px;
-}
-
-.newsletter p {
-    color: rgba(255, 255, 255, 0.9);
-    margin-bottom: 32px;
-}
-
-.newsletter-form {
-    display: flex;
-    gap: 12px;
-    max-width: 480px;
-    margin: 0 auto;
-}
-
-.newsletter-form input {
-    flex: 1;
-    padding: 16px 20px;
-    font-size: 15px;
-    border: none;
-    border-radius: 50px;
-    font-family: inherit;
-}
-
-.newsletter-form input:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
-}
-
-.newsletter-form .btn {
-    background: var(--dark);
-    color: var(--white);
-}
-
-.newsletter-form .btn:hover {
-    background: var(--dark-light);
-}
-
 /* ===== Footer ===== */
 .footer {
     background: var(--dark);
@@ -1598,10 +1508,6 @@ section {
 
     .connect-link {
         padding: 24px 20px;
-    }
-
-    .newsletter-form {
-        flex-direction: column;
     }
 
     section {
