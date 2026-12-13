@@ -15,7 +15,7 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 - **First Venezuelan-American** to have a statue in the United States (Smithsonian AAAS IF/THEN Collection)
 - **10+ years** at Microsoft as a Program Manager
 - **Founder & CEO** of Nuevo Foundation (2018-present)
-- **International speaker** and STEM advocate, including featured speaker at GitHub Universe 2026 (a talk and a full hands-on lab)
+- **International speaker** and STEM advocate, including GitHub Universe 2026 (Featured Speaker: I made my Octolamp think with GitHub Copilot CLI hooks and How to turn your team's repeated workflows into GitHub Copilot CLI skills)
 
 ## 🚀 Features
 
