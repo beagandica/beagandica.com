@@ -1,0 +1,13 @@
+{
+  "name": "beagandica.com",
+  "private": true,
+  "description": "Bea Mendez Gandica's personal website",
+  "scripts": {
+    "check": "node --check script.js && node --check translations.js",
+    "test": "node --test tests/site.test.js",
+    "test:browser": "node --test tests/browser.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

@@ -71,7 +71,9 @@ beagandica.com/
 ├── script.js           # JavaScript functionality
 ├── translations.js     # English and Spanish content and metadata
 ├── tests/
-│   └── site.test.js    # Dependency-free content and asset regression tests
+│   ├── site.test.js    # Dependency-free content, asset, and deploy-rule tests
+│   └── browser.test.js # Browser tests (needs npm ci)
+├── package.json        # Check and test commands; browser test tools
 ├── assets/
 │   └── images/         # Photos and graphics (originals plus the WebP copies the page uses)
 │       ├── favicon.png
@@ -168,26 +170,35 @@ Page photos use optimized WebP copies; full-resolution originals remain availabl
 
 ## Local checks
 
-With Node.js installed, run:
+GitHub Actions runs the same checks on every pull request and before every deploy. To run them yourself, install Node.js 24 or newer and run these from the repository folder:
 
 ```powershell
-node --test tests\site.test.js
+npm run check                     # JavaScript syntax
+node --test tests\site.test.js    # content, translation, asset, and deploy-rule tests (no install needed)
+npm ci                            # one time: installs the browser test tools
+npm run test:browser              # browser tests
 ```
 
-The tests check translation coverage and English fallback consistency, local assets and anchor targets, the travel guide destination, sharing metadata, and a combined page-photo budget below 1 MB. GitHub Actions also runs them on every pull request and before every deploy.
+**Site tests** (`tests/site.test.js`) check translation coverage and English fallback consistency, local assets and anchor targets, the travel guide destination, sharing metadata, a combined page-photo budget below 1 MB, and the deploy rules in the workflow.
 
-For browser changes, preview both languages on desktop, tablet, and a 320px-wide phone. Check menu expansion and Escape dismissal, the logo's return-to-top action, gallery images, language persistence, and reduced-motion behavior.
+**Browser tests** (`tests/browser.test.js`) open the site in a real browser. They check that English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths, the language switch and its memory, the phone menu, and the photo viewer. Locally they use Microsoft Edge; set `BROWSER_CHANNEL=chrome` to use Google Chrome instead. They block outside requests such as fonts and analytics, so results don't depend on other sites. When a browser test fails, a screenshot is saved to `test-results/`. On GitHub, it is attached to the failed run as `browser-test-screenshots`.
+
+Outside links are not checked on pull requests. Other sites can block automated checks (Forbes and LinkedIn do) or be down for a while, which would fail PRs for reasons unrelated to the change. A separate weekly check is planned in #18.
+
+Before merging visual changes, also preview both languages on desktop, tablet, and a 320px-wide phone, and check the logo's return-to-top action and reduced-motion behavior.
 
 ## 🌐 Deployment
 
 ### GitHub Pages
 The site deploys to `https://beagandica.com` with GitHub Actions (`.github/workflows/static.yml`):
 
-1. Every pull request to `main` runs the site tests.
+1. Every pull request to `main` runs the checks above. Pull requests never deploy.
 2. Every push to `main` runs the tests again. If they pass, the workflow publishes the site to GitHub Pages.
 3. If the tests fail, nothing is published.
 
-You can also start a deploy by hand from the **Actions** tab ("Run workflow"). The custom domain is set in `CNAME`.
+In **Settings → Pages**, the source must stay set to **GitHub Actions**. If it is set to "Deploy from a branch," GitHub publishes every push without running the tests.
+
+You can also start a deploy by hand from the **Actions** tab ("Run workflow"). The custom domain is `beagandica.com`, set in Pages settings and in `CNAME`.
 
 ### Other Hosting Options
 - **Netlify**: Drag and drop the project folder
