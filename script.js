@@ -184,6 +184,8 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         const target = href === '#' ? document.documentElement : document.getElementById(href.slice(1));
         if (target) {
             e.preventDefault();
+            // Close the phone menu first so it doesn't cover where we land (the skip link can be used while it's open).
+            if (navMenu?.classList.contains('active')) setMenuOpen(false);
             const headerOffset = 80;
             const elementPosition = target.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.pageYOffset - headerOffset;

@@ -345,6 +345,18 @@ test('the skip link appears on Tab and moves focus to the main content', () =>
         assert.equal(await page.evaluate(() => document.activeElement.closest('nav')), null);
     }));
 
+test('the skip link closes the open phone menu so the content is not covered', () =>
+    withPage('skip-link-menu-open', { width: 390 }, async page => {
+        const toggle = page.locator('.nav-toggle');
+        await toggle.click();
+        await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'visible' });
+        await page.locator('.skip-link').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'hidden' });
+        assert.ok(await page.locator('#main-content').evaluate(el => el === document.activeElement), 'Focus moves to the main content');
+    }));
+
 for (const lang of ['en', 'es']) {
     for (const width of [1280, 390]) {
         test(`${lang} at ${width}px passes axe-core landmark and skip link checks`, () =>
