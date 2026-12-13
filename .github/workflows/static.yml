@@ -15,6 +15,13 @@ on:
 permissions:
   contents: read
 
+# Production runs share one group for the whole workflow, so an older push can never
+# deploy after a newer one. Queued runs between the in-progress and latest run are skipped,
+# but in-progress runs are not cancelled. Each pull request gets its own group.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: false
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -36,11 +43,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-    # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
-    concurrency:
-      group: "pages"
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
