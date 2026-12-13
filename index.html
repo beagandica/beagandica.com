@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
     <meta charset="UTF-8">
+    <!-- Lets CSS show a simple menu when JavaScript is off -->
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bea Mendez Gandica | Product leader, founder & speaker</title>
     <meta name="description" id="meta-description" content="Bea Mendez Gandica, Senior Program Manager at Microsoft and founder of Nuevo Foundation. Building cloud platforms and open learning resources that widen access.">
@@ -40,6 +42,8 @@
     <script src="translations.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main-content" data-i18n="skip-link">Skip to main content</a>
+
     <!-- Navigation -->
     <nav class="navbar">
         <div class="nav-container">
@@ -66,6 +70,7 @@
         </div>
     </nav>
 
+    <main id="main-content" tabindex="-1">
     <!-- Hero Section -->
     <section id="home" class="hero">
         <div class="hero-container">
@@ -587,6 +592,7 @@
             </div>
         </div>
     </section>
+    </main>
 
     <!-- Footer -->
     <footer class="footer">

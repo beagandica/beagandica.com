@@ -53,8 +53,8 @@ after(async () => {
 
 // Opens the site with outside requests (fonts, analytics) blocked so results are repeatable,
 // and saves a screenshot to test-results/ if the check fails.
-async function withPage(name, { width = 1280, url = '', setup } = {}, check) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+async function withPage(name, { width = 1280, url = '', setup, javaScriptEnabled = true } = {}, check) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', javaScriptEnabled });
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
     await setup?.(context);
     const page = await context.newPage();
@@ -218,6 +218,7 @@ test('Spanish pages use Spanish labels and keep original titles in their own lan
         assert.equal(await page.getAttribute('#lightbox', 'aria-label'), 'Visor de fotos');
         assert.equal(await page.getAttribute('.lightbox-close', 'aria-label'), 'Cerrar');
         assert.equal(await page.locator('[data-i18n="speaking-role-featured"]').innerText(), 'Oradora destacada');
+        assert.equal(await page.locator('.skip-link').textContent(), 'Saltar al contenido principal');
         assert.equal(await page.locator('[data-i18n="media-ifthen"]').innerText(), 'Perfil de embajadora y estatua');
         assert.equal(await page.locator('#speaking a[href*="PjoXOjjwMLs"]').getAttribute('lang'), 'en');
         assert.equal(await page.locator('h3', { hasText: 'El camino de una joven venezolana' }).getAttribute('lang'), 'es');
@@ -238,6 +239,135 @@ for (const lang of ['en', 'es']) {
                 const result = await page.evaluate(() => axe.run(document, { runOnly: ['color-contrast'] }));
                 const failures = result.violations.flatMap(v => v.nodes.map(node =>
                     `${node.target.join(' ')}: ${node.any[0]?.data?.contrastRatio}:1`));
+                assert.deepEqual(failures, []);
+            }));
+    }
+}
+
+// Issue #14: the menu keeps working when optional features fail, and without JavaScript.
+async function openPhoneMenu(page) {
+    const toggle = page.locator('.nav-toggle');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'visible' });
+    await page.keyboard.press('Escape');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+}
+
+test('the menu and language switch work when the browser blocks storage', () =>
+    withPage('storage-blocked', {
+        width: 390,
+        setup: context => context.addInitScript(() => {
+            Object.defineProperty(window, 'localStorage', {
+                configurable: true,
+                get() { throw new DOMException('The operation is insecure.', 'SecurityError'); }
+            });
+        })
+    }, async (page, problems) => {
+        assert.deepEqual(problems, []);
+        assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+        await openPhoneMenu(page);
+
+        await page.click('#lang-toggle');
+        assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
+        assert.equal(new URL(page.url()).searchParams.get('lang'), 'es');
+
+        await page.goto(base, { waitUntil: 'load' });
+        assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'Nothing was saved, so the next visit is English');
+        await page.goto(`${base}?lang=es`, { waitUntil: 'load' });
+        assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'The URL still picks the language');
+        assert.deepEqual(problems, []);
+    }));
+
+test('if translations fail to load, the English page and the menu still work', () =>
+    withPage('translations-missing', {
+        width: 390,
+        url: '?lang=es',
+        setup: context => context.route(`${base}translations.js`, route => route.abort())
+    }, async (page, problems) => {
+        assert.deepEqual(problems, []);
+        assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+        assert.equal(await page.locator('.skip-link').textContent(), 'Skip to main content');
+        assert.ok(await page.locator('#lang-toggle').isHidden(), 'The language switch is hidden because it cannot work');
+        await openPhoneMenu(page);
+        assert.deepEqual(problems, []);
+    }));
+
+for (const width of [1280, 390]) {
+    test(`with JavaScript off at ${width}px, every menu link is visible and usable`, () =>
+        withPage(`no-js-${width}`, { width, javaScriptEnabled: false }, async page => {
+            assert.ok(await page.locator('html.no-js').count(), 'The page knows JavaScript is off');
+            const links = page.locator('.nav-menu a');
+            assert.equal(await links.count(), 7);
+            for (const link of await links.all()) {
+                assert.ok(await link.isVisible(), `${await link.textContent()} should be visible`);
+            }
+            assert.ok(await page.locator('.nav-toggle').isHidden(), 'The menu button needs JavaScript, so it is hidden');
+            assert.ok(await page.locator('#lang-toggle').isHidden(), 'The language switch needs JavaScript, so it is hidden');
+
+            const layout = await page.evaluate(() => ({
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                navBottom: document.querySelector('.navbar').getBoundingClientRect().bottom,
+                heroTextTop: document.querySelector('.hero h1').getBoundingClientRect().top
+            }));
+            assert.ok(layout.overflow <= 0, `Page is ${layout.overflow}px wider than the screen`);
+            assert.ok(layout.heroTextTop >= layout.navBottom, 'The menu does not cover the page title');
+
+            await page.locator('.nav-menu a[href="#speaking"]').click();
+            await page.waitForFunction(() => location.hash === '#speaking');
+            const speakingTop = await page.locator('#speaking').evaluate(el => el.getBoundingClientRect().top);
+            const navBottom = await page.locator('.navbar').evaluate(el => el.getBoundingClientRect().bottom);
+            assert.ok(speakingTop >= navBottom - 1, 'The menu does not cover the section it jumped to');
+        }));
+}
+
+// Issue #15: a main landmark and a skip link for keyboard users.
+test('the skip link appears on Tab and moves focus to the main content', () =>
+    withPage('skip-link', {}, async page => {
+        const skip = page.locator('.skip-link');
+        const isFocused = locator => locator.evaluate(el => el === document.activeElement);
+        const onScreen = () => skip.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            return box.bottom > 0 && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === el;
+        });
+        assert.equal(await onScreen(), false, 'Hidden until it gets focus');
+
+        await page.locator('#gallery').scrollIntoViewIfNeeded();
+        await page.keyboard.press('Tab');
+        assert.ok(await isFocused(skip), 'The skip link is the first stop');
+        assert.ok(await onScreen(), 'Visible above the navbar when focused');
+
+        await page.keyboard.press('Enter');
+        assert.ok(await isFocused(page.locator('#main-content')), 'Focus moves to the main content');
+        await page.waitForFunction(() => window.scrollY === 0);
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.closest('section')?.id), 'home', 'The next Tab lands in the first section');
+        assert.equal(await page.evaluate(() => document.activeElement.closest('nav')), null);
+    }));
+
+test('the skip link closes the open phone menu so the content is not covered', () =>
+    withPage('skip-link-menu-open', { width: 390 }, async page => {
+        const toggle = page.locator('.nav-toggle');
+        await toggle.click();
+        await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'visible' });
+        await page.locator('.skip-link').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'hidden' });
+        assert.ok(await page.locator('#main-content').evaluate(el => el === document.activeElement), 'Focus moves to the main content');
+    }));
+
+for (const lang of ['en', 'es']) {
+    for (const width of [1280, 390]) {
+        test(`${lang} at ${width}px passes axe-core landmark and skip link checks`, () =>
+            withPage(`landmarks-${lang}-${width}`, { width, url: `?lang=${lang}` }, async page => {
+                assert.equal(await page.locator('main, [role="main"]').count(), 1);
+                assert.equal(await page.locator('main nav, main footer').count(), 0, 'Navbar and footer stay outside main');
+                await page.addScriptTag({ content: axeSource });
+                const result = await page.evaluate(() => axe.run(document, {
+                    runOnly: ['landmark-one-main', 'landmark-no-duplicate-main', 'landmark-main-is-top-level', 'region', 'bypass', 'skip-link']
+                }));
+                const failures = result.violations.flatMap(v => v.nodes.map(node => `${v.id}: ${node.target.join(' ')}`));
                 assert.deepEqual(failures, []);
             }));
     }

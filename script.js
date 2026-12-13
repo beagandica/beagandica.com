@@ -1,7 +1,34 @@
 // ===== Language Toggle =====
+// Language is optional. If translations.js fails to load, the English HTML stays and the toggle is hidden.
+const hasTranslations = typeof translations === 'object' && translations !== null;
+const languageStorageKey = 'preferred-lang';
+
+// Some browsers block storage. Saving the language is nice to have, so a blocked read returns null
+// and a blocked write returns false instead of stopping the rest of the page.
+function readSavedLanguage() {
+    try {
+        return window.localStorage.getItem(languageStorageKey);
+    } catch {
+        return null;
+    }
+}
+
+function saveLanguage(lang) {
+    try {
+        window.localStorage.setItem(languageStorageKey, lang);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function isSupportedLanguage(lang) {
+    return hasTranslations && Object.prototype.hasOwnProperty.call(translations, lang);
+}
+
 // Only a visitor's click counts as a language switch in analytics, never the initial page setup.
 function setLanguage(lang, { userInitiated = false } = {}) {
-    if (!Object.prototype.hasOwnProperty.call(translations, lang)) {
+    if (!isSupportedLanguage(lang)) {
         throw new RangeError(`Unsupported language: ${lang}`);
     }
     const previousLang = document.documentElement.lang;
@@ -52,7 +79,7 @@ function setLanguage(lang, { userInitiated = false } = {}) {
 
     // Update HTML lang attribute
     document.documentElement.lang = lang;
-    localStorage.setItem('preferred-lang', lang);
+    saveLanguage(lang);
 
     // Update toggle button active state
     document.querySelectorAll('.lang-option').forEach(opt => {
@@ -84,19 +111,28 @@ function setLanguage(lang, { userInitiated = false } = {}) {
     }
 }
 
-document.getElementById('lang-toggle')?.addEventListener('click', () => {
-    const current = document.documentElement.lang;
-    setLanguage(current === 'en' ? 'es' : 'en', { userInitiated: true });
-});
+const langToggle = document.getElementById('lang-toggle');
 
-// Apply language on load: URL param > localStorage > default (en)
-(function() {
-    const urlLang = new URLSearchParams(window.location.search).get('lang');
-    const saved = localStorage.getItem('preferred-lang');
-    const lang = [urlLang, saved, 'en'].find(value =>
-        Object.prototype.hasOwnProperty.call(translations, value));
-    setLanguage(lang);
-})();
+if (hasTranslations) {
+    langToggle?.addEventListener('click', () => {
+        const current = document.documentElement.lang;
+        setLanguage(current === 'en' ? 'es' : 'en', { userInitiated: true });
+    });
+} else if (langToggle) {
+    langToggle.hidden = true;
+}
+
+// Apply language on load: URL param > saved preference > default (en).
+// A failure here must not stop the menu and the rest of the page from setting up.
+try {
+    if (hasTranslations) {
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        const lang = [urlLang, readSavedLanguage(), 'en'].find(isSupportedLanguage);
+        setLanguage(lang);
+    }
+} catch (error) {
+    console.error('Language setup failed; showing the English page.', error);
+}
 
 // ===== Navigation Toggle =====
 const navToggle = document.querySelector('.nav-toggle');
@@ -148,6 +184,8 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         const target = href === '#' ? document.documentElement : document.getElementById(href.slice(1));
         if (target) {
             e.preventDefault();
+            // Close the phone menu first so it doesn't cover where we land (the skip link can be used while it's open).
+            if (navMenu?.classList.contains('active')) setMenuOpen(false);
             const headerOffset = 80;
             const elementPosition = target.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
@@ -156,6 +194,11 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 top: offsetPosition,
                 behavior: reducedMotion.matches ? 'auto' : 'smooth'
             });
+
+            // Move keyboard focus with the skip link so the next Tab starts inside the main content.
+            if (target.hasAttribute('tabindex')) {
+                target.focus({ preventScroll: true });
+            }
         }
     });
 });
