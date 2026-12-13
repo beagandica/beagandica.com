@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { createReadStream, mkdirSync, statSync } = require('node:fs');
+const { createReadStream, mkdirSync, readFileSync, statSync } = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { after, before, test } = require('node:test');
@@ -7,6 +7,7 @@ const { chromium } = require('playwright-core');
 
 const root = path.resolve(__dirname, '..');
 const resultsDir = path.join(root, 'test-results');
+const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const types = {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
@@ -52,9 +53,10 @@ after(async () => {
 
 // Opens the site with outside requests (fonts, analytics) blocked so results are repeatable,
 // and saves a screenshot to test-results/ if the check fails.
-async function withPage(name, { width = 1280, url = '' } = {}, check) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } });
+async function withPage(name, { width = 1280, url = '', setup } = {}, check) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
+    await setup?.(context);
     const page = await context.newPage();
     const problems = [];
     page.on('pageerror', error => problems.push(error.message));
@@ -120,3 +122,123 @@ test('a gallery photo opens in the photo viewer, and Escape closes it', () =>
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('#lightbox.active').count(), 0);
     }));
+
+// Issue #11: analytics should count a visitor's switch, not page setup.
+async function countLanguageEvents(context) {
+    await context.addInitScript(() => {
+        window.__languageEvents = 0;
+        window.addEventListener('language-change', () => window.__languageEvents++);
+    });
+}
+
+function languageCounts(page) {
+    return page.evaluate(() => ({
+        ga: (window.dataLayer || []).filter(args => args[0] === 'event' && args[1] === 'language_switch').length,
+        custom: window.__languageEvents
+    }));
+}
+
+test('page setup never counts as a language switch in analytics', () =>
+    withPage('analytics-setup', { setup: countLanguageEvents }, async page => {
+        assert.deepEqual(await languageCounts(page), { ga: 0, custom: 0 }, 'fresh English visit');
+        await page.goto(`${base}?lang=es`, { waitUntil: 'load' });
+        assert.deepEqual(await languageCounts(page), { ga: 0, custom: 0 }, 'visit with ?lang=es');
+        await page.goto(base, { waitUntil: 'load' });
+        assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
+        assert.deepEqual(await languageCounts(page), { ga: 0, custom: 0 }, 'visit using the saved preference');
+    }));
+
+test('each click on the language switch counts exactly one switch', () =>
+    withPage('analytics-click', { setup: countLanguageEvents }, async page => {
+        await page.click('#lang-toggle');
+        assert.deepEqual(await languageCounts(page), { ga: 1, custom: 1 });
+        await page.evaluate(() => setLanguage(document.documentElement.lang, { userInitiated: true }));
+        assert.deepEqual(await languageCounts(page), { ga: 1, custom: 1 }, 'reapplying the current language');
+        await page.click('#lang-toggle');
+        assert.deepEqual(await languageCounts(page), { ga: 2, custom: 2 });
+    }));
+
+test('the language switch still works when analytics is missing', () =>
+    withPage('analytics-missing', {
+        setup: async context => {
+            await countLanguageEvents(context);
+            await context.route(`${base}`, async route => {
+                const response = await route.fetch();
+                const body = (await response.text()).replace(/<script async src="https:\/\/www\.googletagmanager\.com[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>/, '');
+                await route.fulfill({ response, body });
+            });
+        }
+    }, async (page, problems) => {
+        assert.equal(await page.evaluate(() => typeof gtag), 'undefined');
+        await page.click('#lang-toggle');
+        assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
+        assert.equal((await languageCounts(page)).custom, 1);
+        assert.deepEqual(problems, []);
+    }));
+
+// Issue #12: the gallery and photo viewer work with a keyboard.
+test('gallery photos open with the keyboard, keep focus in the viewer, and return focus when closed', () =>
+    withPage('gallery-keyboard', {}, async page => {
+        const isFocused = locator => locator.evaluate(el => el === document.activeElement);
+        const photos = page.locator('.gallery-open');
+        const close = page.locator('.lightbox-close');
+        assert.equal(await photos.count(), 7);
+        assert.ok(await photos.evaluateAll(buttons => buttons.every(button => button.tabIndex === 0)), 'Every photo is reachable with Tab');
+
+        await photos.first().focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#lightbox.active').waitFor();
+        assert.ok(await isFocused(close), 'Opening moves focus to the close button');
+        assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden');
+        await page.keyboard.press('Tab');
+        assert.ok(await isFocused(close), 'Tab stays in the viewer');
+        await page.keyboard.press('Shift+Tab');
+        assert.ok(await isFocused(close), 'Shift+Tab stays in the viewer');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#lightbox.active').count(), 0);
+        assert.ok(await isFocused(photos.first()), 'Escape returns focus to the photo');
+        assert.equal(await page.evaluate(() => document.body.style.overflow), '');
+
+        await photos.nth(1).focus();
+        await page.keyboard.press('Space');
+        await page.locator('#lightbox.active').waitFor();
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#lightbox.active').count(), 0, 'The close button works with the keyboard');
+        assert.ok(await isFocused(photos.nth(1)));
+
+        await photos.nth(2).click();
+        await page.locator('#lightbox.active').waitFor();
+        await page.mouse.click(5, 450);
+        assert.equal(await page.locator('#lightbox.active').count(), 0, 'Clicking outside the photo still closes the viewer');
+    }));
+
+// Issue #16: Spanish labels for the viewer, speaking roles, and media descriptions.
+test('Spanish pages use Spanish labels and keep original titles in their own language', () =>
+    withPage('spanish-labels', { url: '?lang=es' }, async page => {
+        assert.equal(await page.getAttribute('#lightbox', 'aria-label'), 'Visor de fotos');
+        assert.equal(await page.getAttribute('.lightbox-close', 'aria-label'), 'Cerrar');
+        assert.equal(await page.locator('[data-i18n="speaking-role-featured"]').innerText(), 'Oradora destacada');
+        assert.equal(await page.locator('[data-i18n="media-ifthen"]').innerText(), 'Perfil de embajadora y estatua');
+        assert.equal(await page.locator('#speaking a[href*="PjoXOjjwMLs"]').getAttribute('lang'), 'en');
+        assert.equal(await page.locator('h3', { hasText: 'El camino de una joven venezolana' }).getAttribute('lang'), 'es');
+
+        await page.locator('.gallery-open').first().click();
+        await page.evaluate(() => setLanguage('en', { userInitiated: true }));
+        assert.equal(await page.getAttribute('.lightbox-close', 'aria-label'), 'Close', 'Labels update while the viewer is open');
+        assert.equal(await page.getAttribute('#lightbox', 'aria-label'), 'Photo viewer');
+    }));
+
+// Issue #13: text contrast. axe-core can't measure text on gradients; those were checked by hand (see README).
+for (const lang of ['en', 'es']) {
+    for (const width of [1280, 390]) {
+        test(`${lang} at ${width}px has no text contrast problems axe-core can detect`, () =>
+            withPage(`contrast-${lang}-${width}`, { width, url: `?lang=${lang}` }, async page => {
+                await page.addStyleTag({ content: '.fade-in { opacity: 1 !important; transform: none !important; }' });
+                await page.addScriptTag({ content: axeSource });
+                const result = await page.evaluate(() => axe.run(document, { runOnly: ['color-contrast'] }));
+                const failures = result.violations.flatMap(v => v.nodes.map(node =>
+                    `${node.target.join(' ')}: ${node.any[0]?.data?.contrastRatio}:1`));
+                assert.deepEqual(failures, []);
+            }));
+    }
+}

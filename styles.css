@@ -18,6 +18,10 @@
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
     --accent: #2563eb;
+    /* Darker shades for small text on light backgrounds (WCAG 4.5:1). Gold and light blue stay as accents. */
+    --gold-text: #92400e;
+    --blue-text: #1d4ed8;
+    --gray-dark: #475569;
     --radius: 12px;
     --radius-lg: 20px;
     --transition: all 0.3s ease;
@@ -245,12 +249,8 @@ ul {
     color: var(--primary);
 }
 
-.lang-option:not(.active) {
-    opacity: 0.5;
-}
-
 .lang-option:hover {
-    opacity: 1;
+    color: var(--primary);
 }
 
 .lang-divider {
@@ -312,7 +312,7 @@ ul {
 
 .hero-subtitle {
     font-size: 1.2rem;
-    color: var(--gray);
+    color: var(--gray-dark);
     margin-bottom: 24px;
     max-width: 500px;
 }
@@ -327,7 +327,7 @@ ul {
     font-family: 'Playfair Display', serif;
     font-size: 1.3rem;
     font-style: italic;
-    color: var(--secondary);
+    color: var(--gold-text);
     margin-bottom: 32px;
     padding-left: 20px;
     border-left: 3px solid var(--secondary);
@@ -382,7 +382,7 @@ ul {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    color: var(--gray);
+    color: var(--gray-dark);
     font-size: 13px;
 }
 
@@ -670,7 +670,7 @@ section {
 
 .ai-tools li {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(37, 99, 235, 0.12) 100%);
-    color: var(--blue-accent);
+    color: var(--blue-text);
     font-size: 12px;
     font-weight: 600;
     padding: 6px 14px;
@@ -701,7 +701,7 @@ section {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 2.5rem;
     font-weight: 700;
-    color: var(--blue-accent);
+    color: var(--accent);
 }
 
 .ai-stat-text {
@@ -797,8 +797,7 @@ section {
 .logo-text {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--gray-light);
-    opacity: 0.6;
+    color: var(--gray);
 }
 
 /* ===== Nuevo Foundation Section ===== */
@@ -1009,7 +1008,7 @@ section {
 }
 
 .venue-category li a:hover {
-    color: var(--secondary);
+    color: var(--gold-text);
     text-decoration: underline;
 }
 
@@ -1061,7 +1060,7 @@ section {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: var(--secondary);
+    color: var(--gold-text);
     margin-bottom: 8px;
     display: block;
 }
@@ -1111,8 +1110,33 @@ section {
     transition: var(--transition);
 }
 
-.gallery-item:hover img {
+.gallery-open {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.gallery-open img {
+    display: block;
+}
+
+.gallery-item:hover img,
+.gallery-open:focus-visible img {
     transform: scale(1.05);
+}
+
+/* The photo clips its own outline, so the focus ring goes on the card */
+.gallery-open:focus-visible {
+    outline: none;
+}
+
+.gallery-item:has(.gallery-open:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
 }
 
 /* Lightbox */
@@ -1147,6 +1171,10 @@ section {
     position: absolute;
     top: 20px;
     right: 30px;
+    padding: 4px 12px;
+    border: 0;
+    background: none;
+    font-family: inherit;
     color: #fff;
     font-size: 36px;
     cursor: pointer;
@@ -1156,7 +1184,8 @@ section {
     transition: opacity 0.2s;
 }
 
-.lightbox-close:hover {
+.lightbox-close:hover,
+.lightbox-close:focus-visible {
     opacity: 1;
 }
 
@@ -1192,9 +1221,10 @@ section {
 
 .connect-links {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 24px;
-    margin-top: 40px;
+    max-width: 800px;
+    margin: 40px auto 0;
 }
 
 .connect-link {
@@ -1229,11 +1259,6 @@ section {
 
 .connect-link.linkedin .connect-icon {
     background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
-    color: white;
-}
-
-.connect-link.email .connect-icon {
-    background: linear-gradient(135deg, #ea4335 0%, #c5221f 100%);
     color: white;
 }
 
@@ -1329,7 +1354,7 @@ section {
 
 .footer-social a.linktree-icon:hover {
     background: #43E55E;
-    color: var(--white);
+    color: var(--dark);
 }
 
 .footer-bottom {
@@ -1601,4 +1626,11 @@ section {
 :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+}
+
+/* Keep the focus ring visible on dark sections */
+.nuevo :focus-visible,
+.footer :focus-visible,
+.lightbox-overlay :focus-visible {
+    outline-color: var(--secondary-light);
 }
