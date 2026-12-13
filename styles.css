@@ -36,6 +36,8 @@
 
 html {
     scroll-behavior: smooth;
+    /* Keeps anchor jumps and keyboard focus out from under the fixed navbar */
+    scroll-padding-top: 80px;
 }
 
 body {
@@ -239,6 +241,12 @@ ul {
 .lang-toggle:hover {
     border-color: var(--primary);
     color: var(--primary);
+}
+
+/* Hidden when translations fail to load, and when JavaScript is off (the button needs JavaScript) */
+.lang-toggle[hidden],
+.no-js .lang-toggle {
+    display: none;
 }
 
 .lang-option {
@@ -1412,6 +1420,48 @@ section {
         padding: 6px 10px;
         font-size: 12px;
     }
+
+    /* Without JavaScript the menu button can't open, so show the links as a simple wrapped list */
+    html.no-js {
+        scroll-padding-top: 0;
+    }
+
+    .no-js .navbar {
+        position: static;
+    }
+
+    .no-js .nav-container {
+        height: auto;
+        flex-wrap: wrap;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+    .no-js .nav-menu {
+        position: static;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 0;
+        gap: 12px 20px;
+        background: none;
+        box-shadow: none;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        transition: none;
+    }
+
+    .no-js .nav-toggle {
+        display: none;
+    }
+
+    /* The navbar is no longer fixed, so the hero doesn't need room for it */
+    .no-js .hero {
+        padding-top: 48px;
+    }
 }
 
 @media (max-width: 992px) {
@@ -1626,6 +1676,32 @@ section {
 :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+}
+
+/* Skip link: hidden until a keyboard user tabs to it, then shown above the navbar */
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 1100;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    background: var(--dark);
+    color: var(--white);
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: none;
+}
+
+.skip-link:focus {
+    transform: none;
+    outline: 2px solid var(--secondary-light);
+    outline-offset: 2px;
+}
+
+/* The main area only takes focus so the next Tab starts there; it doesn't need a ring around the whole page */
+#main-content:focus {
+    outline: none;
 }
 
 /* Keep the focus ring visible on dark sections */

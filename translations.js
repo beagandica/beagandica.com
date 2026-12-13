@@ -1,5 +1,6 @@
 const translations = {
   en: {
+    "skip-link": "Skip to main content",
     // Nav
     "nav-about": "About",
     "nav-expertise": "What I Do",
@@ -237,6 +238,7 @@ const translations = {
   },
 
   es: {
+    "skip-link": "Saltar al contenido principal",
     // Nav
     "nav-about": "Sobre mí",
     "nav-expertise": "Lo que hago",

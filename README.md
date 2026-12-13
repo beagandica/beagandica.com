@@ -38,7 +38,9 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 
 ### 🛠️ Technical Features
 - **Smooth Scrolling**: Enhanced navigation experience
-- **Mobile Menu**: Responsive hamburger navigation
+- **Mobile Menu**: Responsive hamburger navigation. With JavaScript off, the links show as a simple list instead.
+- **Keyboard Friendly**: A "Skip to main content" link appears on the first Tab and jumps past the menu
+- **Fails Safely**: If the browser blocks storage or `translations.js` doesn't load, the menu still works and the English page stays
 - **Scroll Animations**: Elements fade in as you scroll
 - **Social Sharing**: Open Graph and Twitter Card meta tags
 - **SEO Optimized**: Proper meta descriptions and structured content
@@ -191,6 +193,8 @@ npm run test:browser              # browser tests
 - English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths
 - The language switch, its memory, and analytics: page setup never counts as a switch, and each click counts once, with or without Google Analytics
 - The phone menu
+- The menu when things go wrong: storage blocked, `translations.js` missing, and JavaScript turned off
+- The skip link and main landmark: Tab shows the link, Enter moves focus to the main content, and axe-core landmark checks pass in both languages
 - The photo gallery with a keyboard: every photo opens with Enter or Space, focus stays in the viewer, and closing returns focus to the photo
 - Spanish labels for the photo viewer, speaking roles, and media descriptions
 - Text contrast with [axe-core](https://github.com/dequelabs/axe-core), in both languages at desktop and phone widths
