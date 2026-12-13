@@ -131,8 +131,13 @@ The website uses CSS custom properties for easy theming. Update these values in 
     --dark: #0a2540;          /* Text color */
     --light: #f8fafc;         /* Background color */
     --white: #ffffff;         /* Pure white */
+    --gold-text: #92400e;     /* Gold-family text on light backgrounds */
+    --blue-text: #1d4ed8;     /* Small blue text on light backgrounds */
+    --gray-dark: #475569;     /* Gray text on the light-blue hero */
 }
 ```
+
+Bright gold (`--secondary`) and light blue (`--blue-accent`) are too light for small text on light backgrounds. Use them for borders, icons, and buttons, and use the `-text` shades above for words. Normal text needs at least 4.5:1 contrast. The browser tests check this where they can.
 
 ### Content
 - **Text Content**: Keep the English HTML fallback in `index.html` and both dictionaries in `translations.js` in sync. New `data-i18n`, `data-i18n-alt`, and `data-i18n-aria` keys need entries in both languages.
@@ -181,7 +186,28 @@ npm run test:browser              # browser tests
 
 **Site tests** (`tests/site.test.js`) check translation coverage and English fallback consistency, local assets and anchor targets, the travel guide destination, sharing metadata, a combined page-photo budget below 1 MB, and the deploy rules in the workflow.
 
-**Browser tests** (`tests/browser.test.js`) open the site in a real browser. They check that English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths, the language switch and its memory, the phone menu, and the photo viewer. Locally they use Microsoft Edge; set `BROWSER_CHANNEL=chrome` to use Google Chrome instead. They block outside requests such as fonts and analytics, so results don't depend on other sites. When a browser test fails, a screenshot is saved to `test-results/`. On GitHub, it is attached to the failed run as `browser-test-screenshots`.
+**Browser tests** (`tests/browser.test.js`) open the site in a real browser. They check:
+
+- English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths
+- The language switch, its memory, and analytics: page setup never counts as a switch, and each click counts once, with or without Google Analytics
+- The phone menu
+- The photo gallery with a keyboard: every photo opens with Enter or Space, focus stays in the viewer, and closing returns focus to the photo
+- Spanish labels for the photo viewer, speaking roles, and media descriptions
+- Text contrast with [axe-core](https://github.com/dequelabs/axe-core), in both languages at desktop and phone widths
+
+Locally they use Microsoft Edge; set `BROWSER_CHANNEL=chrome` to use Google Chrome instead. They block outside requests such as fonts and analytics, so results don't depend on other sites.
+
+When a browser test fails, a screenshot is saved to `test-results/`. On GitHub, it is attached to the failed run as `browser-test-screenshots`.
+
+axe-core can't measure text on gradients or under decorative layers (the hero, AI tool labels, the AI stat banner, and buttons). These were checked by hand against their lightest background in December 2026:
+
+| Text | Color | Lowest contrast |
+|---|---|---|
+| Hero quote | `--gold-text` | 6.2:1 |
+| Hero subtitle and scroll hint | `--gray-dark` | 6.6:1 |
+| AI tool labels | `--blue-text` | 5.4:1 |
+| "12+" stat (large text) | `--accent` | 4.2:1 |
+| Gold buttons | `--dark` on gold | 7.2:1 |
 
 Outside links are not checked on pull requests. Other sites can block automated checks (Forbes and LinkedIn do) or be down for a while, which would fail PRs for reasons unrelated to the change. A separate weekly check is planned in #18.
 

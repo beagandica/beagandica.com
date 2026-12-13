@@ -59,12 +59,12 @@ const translations = {
     "expertise-card3-skill2": "Teacher Training",
     "expertise-card3-skill3": "Curriculum Development",
     "expertise-card3-skill4": "Corporate Volunteer Programs",
-    "expertise-card4-title": "D&I Consulting & Mentorship",
+    "expertise-card4-title": "Mentorship & Inclusion",
     "expertise-card4-desc": "I help organizations build inclusive teams and grow diverse talent. I also mentor people from underrepresented groups in tech, one on one.",
     "expertise-card4-skill1": "ERG Strategy & Leadership",
     "expertise-card4-skill2": "Talent Pipeline Development",
     "expertise-card4-skill3": "1:1 Career Mentorship",
-    "expertise-card4-skill4": "Hispanic/Latinx Initiatives",
+    "expertise-card4-skill4": "Hispanic & Latino Initiatives",
     "expertise-cta": "Work With Me",
 
     // AI & Innovation
@@ -151,6 +151,19 @@ const translations = {
     "speaking-cat1": "Conferences & Events",
     "speaking-cat2": "Universities",
     "speaking-cat3": "Microsoft & Media",
+    "speaking-role-featured": "Featured Speaker",
+    "speaking-and": "and",
+    "speaking-role-moderator-ai-film": "Moderator - AI in Film",
+    "speaking-role-keynote": "Keynote",
+    "speaking-role-moderator": "Moderator",
+    "speaking-role-distinguished-citizen": "Distinguished Citizen 2023",
+    "speaking-role-commencement": "Commencement Speaker 2019",
+    "speaking-media-code-of-us": "The Code of Us Campaign (2025)",
+    "speaking-media-hhm": "Hispanic Heritage Month Representative (2025)",
+    "speaking-media-hola": "Lead, HOLA Azure Data Organization",
+    "speaking-media-dev-interview": "Microsoft Developer Interview",
+    "speaking-media-give": "Microsoft Give Campaign",
+    "speaking-media-tecnolochicas": "TecnoloChicas Ambassador (2017-2018)",
     "speaking-topics-title": "Popular Topics",
     "topic1-title": "Rewriting the Rules",
     "topic1-desc": "How to break barriers and create your own path in tech",
@@ -166,6 +179,10 @@ const translations = {
     // Media
     "media-label": "Media & Press",
     "media-title": "In the Spotlight",
+    "media-marie-claire": "Featured in March 2020 Edition",
+    "media-ifthen": "Ambassador Profile & Statue",
+    "media-mitu": "12 Latinas Statues at the Smithsonian",
+    "media-give-back": "Give Back Video Feature",
     "media-cta": "View All Media →",
 
     // Gallery
@@ -177,9 +194,7 @@ const translations = {
     "connect-title": "Start a Conversation",
     "connect-description": "Whether you're interested in speaking engagements, collaboration opportunities, mentorship, or supporting Nuevo Foundation, I'd love to hear from you.",
     "connect-linkedin-title": "LinkedIn",
-    "connect-linkedin-desc": "Connect professionally and see my latest updates",
-    "connect-email-title": "Email",
-    "connect-email-desc": "Send me a direct message for inquiries",
+    "connect-linkedin-desc": "The best way to reach me. Send me a message or connect.",
     "connect-linktree-title": "Linktree",
     "connect-linktree-desc": "Access all my social links and resources",
 
@@ -216,7 +231,9 @@ const translations = {
     "aria-gallery7": "With Tony Hawk at San Diego Comic-Con 2025",
     "aria-linkedin": "LinkedIn",
     "aria-linktree": "Linktree",
-    "aria-instagram": "Instagram"
+    "aria-instagram": "Instagram",
+    "aria-lightbox": "Photo viewer",
+    "aria-lightbox-close": "Close"
   },
 
   es: {
@@ -279,12 +296,12 @@ const translations = {
     "expertise-card3-skill2": "Capacitación docente",
     "expertise-card3-skill3": "Desarrollo curricular",
     "expertise-card3-skill4": "Programas de voluntariado corporativo",
-    "expertise-card4-title": "Consultoría D&I y mentoría",
+    "expertise-card4-title": "Mentoría e inclusión",
     "expertise-card4-desc": "Ayudo a organizaciones a crear equipos inclusivos y a desarrollar talento diverso. También doy mentoría individual a personas de grupos subrepresentados en tecnología.",
     "expertise-card4-skill1": "Estrategia y liderazgo de ERGs",
     "expertise-card4-skill2": "Desarrollo de canales de talento",
     "expertise-card4-skill3": "Mentoría profesional 1:1",
-    "expertise-card4-skill4": "Iniciativas hispanas/latinas",
+    "expertise-card4-skill4": "Iniciativas hispanas y latinas",
     "expertise-cta": "Trabaja conmigo",
 
     // AI & Innovation
@@ -371,6 +388,19 @@ const translations = {
     "speaking-cat1": "Conferencias y eventos",
     "speaking-cat2": "Universidades",
     "speaking-cat3": "Microsoft y medios",
+    "speaking-role-featured": "Oradora destacada",
+    "speaking-and": "y",
+    "speaking-role-moderator-ai-film": "Moderadora - IA en el cine",
+    "speaking-role-keynote": "Conferencia magistral",
+    "speaking-role-moderator": "Moderadora",
+    "speaking-role-distinguished-citizen": "Ciudadana Distinguida 2023",
+    "speaking-role-commencement": "Oradora de graduación 2019",
+    "speaking-media-code-of-us": "Campaña The Code of Us (2025)",
+    "speaking-media-hhm": "Representante del Mes de la Herencia Hispana (2025)",
+    "speaking-media-hola": "Líder de HOLA Azure Data Organization",
+    "speaking-media-dev-interview": "Entrevista en Microsoft Developer",
+    "speaking-media-give": "Campaña Microsoft Give",
+    "speaking-media-tecnolochicas": "Embajadora de TecnoloChicas (2017-2018)",
     "speaking-topics-title": "Temas populares",
     "topic1-title": "Reescribiendo las reglas",
     "topic1-desc": "Cómo romper barreras y crear tu propio camino en tecnología",
@@ -386,6 +416,10 @@ const translations = {
     // Media
     "media-label": "Medios y prensa",
     "media-title": "En el centro de atención",
+    "media-marie-claire": "En la edición de marzo de 2020",
+    "media-ifthen": "Perfil de embajadora y estatua",
+    "media-mitu": "12 estatuas de latinas en el Smithsonian",
+    "media-give-back": "Video destacado de Give Back",
     "media-cta": "Ver todos los medios →",
 
     // Gallery
@@ -397,9 +431,7 @@ const translations = {
     "connect-title": "Inicia una conversación",
     "connect-description": "Ya sea que te interesen conferencias, oportunidades de colaboración, mentoría o apoyar a Nuevo Foundation, me encantaría saber de ti.",
     "connect-linkedin-title": "LinkedIn",
-    "connect-linkedin-desc": "Conéctate profesionalmente y ve mis últimas novedades",
-    "connect-email-title": "Correo electrónico",
-    "connect-email-desc": "Envíame un mensaje directo para consultas",
+    "connect-linkedin-desc": "La mejor forma de contactarme. Envíame un mensaje o conecta conmigo.",
     "connect-linktree-title": "Linktree",
     "connect-linktree-desc": "Accede a todos mis enlaces y recursos",
 
@@ -436,6 +468,8 @@ const translations = {
     "aria-gallery7": "Con Tony Hawk en San Diego Comic-Con 2025",
     "aria-linkedin": "LinkedIn",
     "aria-linktree": "Linktree",
-    "aria-instagram": "Instagram"
+    "aria-instagram": "Instagram",
+    "aria-lightbox": "Visor de fotos",
+    "aria-lightbox-close": "Cerrar"
   }
 };

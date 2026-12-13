@@ -1,8 +1,10 @@
 // ===== Language Toggle =====
-function setLanguage(lang) {
+// Only a visitor's click counts as a language switch in analytics, never the initial page setup.
+function setLanguage(lang, { userInitiated = false } = {}) {
     if (!Object.prototype.hasOwnProperty.call(translations, lang)) {
         throw new RangeError(`Unsupported language: ${lang}`);
     }
+    const previousLang = document.documentElement.lang;
 
     // Swap text content
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -66,6 +68,8 @@ function setLanguage(lang) {
     }
     history.replaceState(null, '', url);
 
+    if (!userInitiated || previousLang === lang) return;
+
     // Analytics: dispatch custom event for any analytics tool to pick up
     window.dispatchEvent(new CustomEvent('language-change', {
         detail: { language: lang, timestamp: new Date().toISOString() }
@@ -82,7 +86,7 @@ function setLanguage(lang) {
 
 document.getElementById('lang-toggle')?.addEventListener('click', () => {
     const current = document.documentElement.lang;
-    setLanguage(current === 'en' ? 'es' : 'en');
+    setLanguage(current === 'en' ? 'es' : 'en', { userInitiated: true });
 });
 
 // Apply language on load: URL param > localStorage > default (en)
@@ -255,23 +259,28 @@ const lightbox = document.getElementById('lightbox');
 const lightboxImg = lightbox?.querySelector('img');
 const lightboxCaption = lightbox?.querySelector('.lightbox-caption');
 const lightboxClose = lightbox?.querySelector('.lightbox-close');
-const galleryItems = document.querySelectorAll('.gallery-item img');
+let lightboxOpener = null;
 
-galleryItems.forEach(img => {
-    img.addEventListener('click', () => {
-        if (!lightbox) return;
-        lightboxImg.src = img.src;
+document.querySelectorAll('.gallery-open').forEach(button => {
+    button.addEventListener('click', () => {
+        const img = button.querySelector('img');
+        if (!lightbox || !img) return;
+        lightboxOpener = button;
+        lightboxImg.src = img.currentSrc || img.src;
         lightboxImg.alt = img.alt;
         lightboxCaption.textContent = img.alt;
         lightbox.classList.add('active');
         document.body.style.overflow = 'hidden';
+        lightboxClose.focus();
     });
 });
 
 function closeLightbox() {
-    if (!lightbox) return;
+    if (!lightbox?.classList.contains('active')) return;
     lightbox.classList.remove('active');
     document.body.style.overflow = '';
+    lightboxOpener?.focus();
+    lightboxOpener = null;
 }
 
 lightboxClose?.addEventListener('click', closeLightbox);
@@ -281,7 +290,12 @@ lightbox?.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lightbox?.classList.contains('active')) {
+    if (!lightbox?.classList.contains('active')) return;
+    if (e.key === 'Escape') {
         closeLightbox();
+    } else if (e.key === 'Tab') {
+        // The close button is the only control in the viewer, so keep focus there.
+        e.preventDefault();
+        lightboxClose.focus();
     }
 });
