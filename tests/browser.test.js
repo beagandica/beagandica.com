@@ -15,6 +15,7 @@ const types = {
     '.png': 'image/png',
     '.webp': 'image/webp',
     '.gif': 'image/gif',
+    '.svg': 'image/svg+xml',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg'
 };
@@ -93,12 +94,12 @@ test('the language switch changes the text and URL, and is remembered on the nex
     withPage('language-switch', {}, async page => {
         const link = page.locator('[data-i18n="ai-card3-link1"]');
         await page.click('#lang-toggle');
-        assert.equal(await link.innerText(), 'Ver la sesión →');
+        assert.equal(await link.textContent(), 'Ver');
         assert.equal(new URL(page.url()).searchParams.get('lang'), 'es');
         await page.goto(base, { waitUntil: 'load' });
         assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
         await page.click('#lang-toggle');
-        assert.equal(await link.innerText(), 'Watch the Session →');
+        assert.equal(await link.textContent(), 'Watch');
         assert.equal(new URL(page.url()).searchParams.get('lang'), null);
     }));
 
@@ -112,6 +113,17 @@ test('the phone menu opens, and Escape closes it and returns focus to the menu b
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
         assert.ok(await toggle.evaluate(el => el === document.activeElement), 'Focus should return to the menu button');
     }));
+
+for (const lang of ['en', 'es']) {
+    test(`${lang}: after opening the phone menu with the keyboard, Tab goes to the first menu link`, () =>
+        withPage(`phone-menu-keyboard-${lang}`, { width: 390, url: `?lang=${lang}` }, async page => {
+            await page.locator('.nav-toggle').focus();
+            await page.keyboard.press('Enter');
+            await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'visible' });
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#speaking');
+        }));
+}
 
 test('a gallery photo opens in the photo viewer, and Escape closes it', () =>
     withPage('photo-viewer', {}, async page => {
@@ -182,7 +194,7 @@ test('gallery photos open with the keyboard, keep focus in the viewer, and retur
         const isFocused = locator => locator.evaluate(el => el === document.activeElement);
         const photos = page.locator('.gallery-open');
         const close = page.locator('.lightbox-close');
-        assert.equal(await photos.count(), 7);
+        assert.equal(await photos.count(), 6);
         assert.ok(await photos.evaluateAll(buttons => buttons.every(button => button.tabIndex === 0)), 'Every photo is reachable with Tab');
 
         await photos.first().focus();
@@ -217,11 +229,11 @@ test('Spanish pages use Spanish labels and keep original titles in their own lan
     withPage('spanish-labels', { url: '?lang=es' }, async page => {
         assert.equal(await page.getAttribute('#lightbox', 'aria-label'), 'Visor de fotos');
         assert.equal(await page.getAttribute('.lightbox-close', 'aria-label'), 'Cerrar');
-        assert.equal(await page.locator('[data-i18n="speaking-role-featured"]').innerText(), 'Oradora destacada');
+        assert.equal(await page.locator('[data-i18n="speaking-role-featured"]').textContent(), 'Oradora destacada');
         assert.equal(await page.locator('.skip-link').textContent(), 'Saltar al contenido principal');
         assert.equal(await page.locator('[data-i18n="media-ifthen"]').innerText(), 'Perfil de embajadora y estatua');
-        assert.equal(await page.locator('#speaking a[href*="PjoXOjjwMLs"]').getAttribute('lang'), 'en');
-        assert.equal(await page.locator('h3', { hasText: 'El camino de una joven venezolana' }).getAttribute('lang'), 'es');
+        assert.equal(await page.locator('.press a[href*="PjoXOjjwMLs"]').getAttribute('lang'), 'en');
+        assert.equal(await page.locator('.press a', { hasText: 'El camino de una joven venezolana' }).getAttribute('lang'), 'es');
 
         await page.locator('.gallery-open').first().click();
         await page.evaluate(() => setLanguage('en', { userInitiated: true }));

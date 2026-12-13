@@ -21,27 +21,28 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 
 ### ✨ Modern Design
 - **Responsive Layout**: Optimized for all device sizes (mobile, tablet, desktop)
-- **Professional UI/UX**: Clean, modern design with smooth animations
+- **"The Stage" design**: Dark page, black and white photos, and one red-orange accent. Large condensed headings, like a festival poster.
 - **Accessibility**: Semantic HTML and ARIA labels for screen readers
 - **Performance Optimized**: Fast loading with optimized images and assets
 
 ### 🎯 Content Sections
-- **Hero Section**: Introduction with call-to-action buttons
-- **About**: Personal story, cross-cultural background, and three leadership lessons
-- **Expertise**: Technical skills and areas of focus
-- **Achievements**: Awards, recognitions, and milestones
-- **Nuevo Foundation**: Details about her nonprofit organization
-- **Speaking**: Information about talks and presentations
-- **Media Coverage**: Press mentions and features
-- **Gallery**: Professional photos and event images
-- **Connect**: Contact information and social links
+- **Hero**: Name, roles, and a photo from Microsoft Aspire Talks
+- **The lineup (Speaking)**: Conferences, universities, and Microsoft and media work, sized like a festival poster
+- **Talks I give**: Four talk topics
+- **Photos**: A strip of event photos that open in a photo viewer
+- **About**: Personal story, key numbers, and three leadership lessons
+- **Built with AI**: Projects with links to try them or see the code
+- **Work with me**: Services and skills
+- **Nuevo Foundation**: The nonprofit, its numbers, and their sources
+- **Recognition**: The statue, awards, and press
+- **Contact**: LinkedIn, Linktree, and Instagram
 
 ### 🛠️ Technical Features
 - **Smooth Scrolling**: Enhanced navigation experience
 - **Mobile Menu**: Responsive hamburger navigation. With JavaScript off, the links show as a simple list instead.
 - **Keyboard Friendly**: A "Skip to main content" link appears on the first Tab and jumps past the menu
 - **Fails Safely**: If the browser blocks storage or `translations.js` doesn't load, the menu still works and the English page stays
-- **Scroll Animations**: Elements fade in as you scroll
+- **Number Animation**: The impact numbers count up when they scroll into view (skipped with reduced motion)
 - **Social Sharing**: Open Graph and Twitter Card meta tags
 - **SEO Optimized**: Proper meta descriptions and structured content
 - **Bilingual Content**: English and Spanish text, accessible labels, and metadata
@@ -53,12 +54,12 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 - **HTML5**: Semantic markup with accessibility features
 - **CSS3**: Custom properties, Flexbox, Grid, and animations
 - **Vanilla JavaScript**: No frameworks - pure, lightweight JS
-- **Google Fonts**: Inter and Playfair Display typography
+- **Google Fonts**: Big Shoulders Display (headings) and Barlow (text)
 
 ### Design System
-- **Color Palette**: Professional blue (#0a2540) and gold (#f59e0b) scheme
-- **Typography**: Modern font pairing for readability and elegance
-- **Responsive Breakpoints**: Mobile-first approach
+- **Color Palette**: Near-black (#111111), warm white (#f4f1ec), and red-orange (#ff4d2e). The Nuevo Foundation section uses red-orange as its background.
+- **Photos**: Shown in black and white with a CSS filter, including in the photo viewer. Some photos have strong colored backgrounds.
+- **Typography**: Condensed uppercase headings with a plain, readable text font
 - **Component-based CSS**: Modular and maintainable styles
 
 ## 📁 Project Structure
@@ -86,7 +87,8 @@ beagandica.com/
 │       ├── Bea-statue-PR.jpeg
 │       ├── Aspire-Talks-142.jpg
 │       ├── Eller_Homecoming_Awards_2023_AZ_Inn_Julius_Schlosburg_20231103_1111.jpg
-│       └── NuviGif_Party.gif
+│       ├── nuevo-logo-horizontal-black.svg  # Official Nuevo Foundation logo, recolored for this site
+│       └── NuviGif_Party.gif                # Not used on the page since the redesign
 └── README.md           # This documentation
 ```
 
@@ -128,24 +130,24 @@ The website uses CSS custom properties for easy theming. Update these values in 
 
 ```css
 :root {
-    --primary: #0a2540;        /* Main brand color */
-    --secondary: #f59e0b;      /* Accent color */
-    --dark: #0a2540;          /* Text color */
-    --light: #f8fafc;         /* Background color */
-    --white: #ffffff;         /* Pure white */
-    --gold-text: #92400e;     /* Gold-family text on light backgrounds */
-    --blue-text: #1d4ed8;     /* Small blue text on light backgrounds */
-    --gray-dark: #475569;     /* Gray text on the light-blue hero */
+    --black: #111111;      /* Page background */
+    --white: #f4f1ec;      /* Main text and headings */
+    --text-soft: #d8d3cb;  /* Body text */
+    --grey: #a8a29a;       /* Small labels */
+    --line: #333333;       /* Divider lines */
+    --red: #ff4d2e;        /* Accent and the Nuevo Foundation background */
 }
 ```
 
-Bright gold (`--secondary`) and light blue (`--blue-accent`) are too light for small text on light backgrounds. Use them for borders, icons, and buttons, and use the `-text` shades above for words. Normal text needs at least 4.5:1 contrast. The browser tests check this where they can.
+Every text color passes the 4.5:1 contrast minimum on its background. The browser tests check this with axe-core.
+
+Never use purple anywhere on the site.
 
 ### Content
 - **Text Content**: Keep the English HTML fallback in `index.html` and both dictionaries in `translations.js` in sync. New `data-i18n`, `data-i18n-alt`, and `data-i18n-aria` keys need entries in both languages.
-- **Images**: Keep originals in `assets/images/`. The page uses WebP copies with EXIF orientation applied, a maximum edge of 1600 pixels (960 for the hero), quality 82, and encoding method 6. Update `width` and `height` in HTML when replacing a photo. Gallery and mascot images use lazy loading; the hero does not. Social previews retain the original PNG at an absolute URL.
+- **Images**: Keep originals in `assets/images/`. The page uses WebP copies with EXIF orientation applied, a maximum edge of 1600 pixels (960 for the About photo), quality 82, and encoding method 6. Update `width` and `height` in HTML when replacing a photo. Every image below the hero uses lazy loading; the hero does not. Social previews retain the original PNG at an absolute URL.
 - **Social Links**: Update the connect section with your preferred contact methods
-- **Travel Guides**: The Explore Guides button points to `https://beagandica.github.io/beaglobaltraveler/`.
+- **Travel Guides**: The Wanderly "Guides" link points to `https://beagandica.github.io/beaglobaltraveler/`.
 - **Impact Figures**: Confirm dates and definitions with Nuevo Foundation before changing counts. The site distinguishes countries reached from countries and territories where workshops were taught.
 
 ### Impact sources and definitions
@@ -168,10 +170,9 @@ The Forbes achievement is a **shortlist recognition and invitation** to the 2019
 ## 📱 Responsive Design
 
 Layout breakpoints:
-- **Navigation**: Collapses at 1100px to keep English and Spanish controls in view
-- **Mobile**: < 768px
-- **Stacked hero**: Up to 992px
-- **Desktop hero**: Above 992px
+- **Navigation**: Collapses into a menu button at 1200px and below, so the longer Spanish labels fit
+- **Phone and small tablet**: 900px and below. The hero photo moves above the name, and grids become one column.
+- **Small phone**: 480px and below. Headings get smaller.
 
 Page photos use optimized WebP copies; full-resolution originals remain available in the repository.
 
@@ -192,7 +193,7 @@ npm run test:browser              # browser tests
 
 - English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths
 - The language switch, its memory, and analytics: page setup never counts as a switch, and each click counts once, with or without Google Analytics
-- The phone menu
+- The phone menu, including Tab moving into the menu after it opens
 - The menu when things go wrong: storage blocked, `translations.js` missing, and JavaScript turned off
 - The skip link and main landmark: Tab shows the link, Enter moves focus to the main content, and axe-core landmark checks pass in both languages
 - The photo gallery with a keyboard: every photo opens with Enter or Space, focus stays in the viewer, and closing returns focus to the photo
@@ -203,15 +204,15 @@ Locally they use Microsoft Edge; set `BROWSER_CHANNEL=chrome` to use Google Chro
 
 When a browser test fails, a screenshot is saved to `test-results/`. On GitHub, it is attached to the failed run as `browser-test-screenshots`.
 
-axe-core can't measure text on gradients or under decorative layers (the hero, AI tool labels, the AI stat banner, and buttons). These were checked by hand against their lightest background in December 2026:
+The page uses solid backgrounds only, so axe-core can check all text. For reference, the color pairs measured in December 2026:
 
-| Text | Color | Lowest contrast |
+| Text | Background | Contrast |
 |---|---|---|
-| Hero quote | `--gold-text` | 6.2:1 |
-| Hero subtitle and scroll hint | `--gray-dark` | 6.6:1 |
-| AI tool labels | `--blue-text` | 5.4:1 |
-| "12+" stat (large text) | `--accent` | 4.2:1 |
-| Gold buttons | `--dark` on gold | 7.2:1 |
+| `--white` | `--black` | 16.8:1 |
+| `--text-soft` | `--black` | 12.7:1 |
+| `--grey` | `--black` | 7.5:1 |
+| `--red` | `--black` | 5.7:1 |
+| `--black` | `--red` (Nuevo section and red buttons) | 5.7:1 |
 
 Outside links are not checked on pull requests. Other sites can block automated checks (Forbes and LinkedIn do) or be down for a while, which would fail PRs for reasons unrelated to the change. A separate weekly check is planned in #18.
 
@@ -258,8 +259,8 @@ The best way to reach out is via **LinkedIn**: [Connect with Bea on LinkedIn](ht
 
 ## 🙏 Acknowledgments
 
-- **Typography**: Google Fonts (Inter & Playfair Display)
-- **Icons**: Custom SVG icons and emoji
+- **Typography**: Google Fonts (Big Shoulders Display & Barlow)
+- **Logo**: Nuevo Foundation logo from the official style guide
 - **Photography**: Professional photos from various events and sessions
 - **Inspiration**: The amazing students and communities that drive this mission
 

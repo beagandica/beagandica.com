@@ -138,7 +138,7 @@ try {
 const navToggle = document.querySelector('.nav-toggle');
 const navMenu = document.querySelector('.nav-menu');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const mobileNavigation = window.matchMedia('(max-width: 1100px)');
+const mobileNavigation = window.matchMedia('(max-width: 1200px)');
 
 function setMenuOpen(isOpen) {
     navMenu.classList.toggle('active', isOpen);
