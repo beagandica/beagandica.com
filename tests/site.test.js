@@ -80,14 +80,21 @@ test('the travel guide button uses the working GitHub Pages destination', () => 
 test('impact counters agree and distinguish workshop delivery from global reach', () => {
     const highlights = [...html.matchAll(/class="highlight-number">([^<]+)</g)].map(match => match[1]);
     const stats = [...html.matchAll(/class="stat-number">([^<]+)</g)].map(match => match[1]);
-    assert.deepEqual(highlights, ['23,737+', '41', '10+']);
-    assert.deepEqual(stats, ['23,737+', '86', '41', '7']);
+    assert.deepEqual(highlights, ['23,832+', '41', '12+']);
+    assert.deepEqual(stats, ['23,832+', '86', '41', '7']);
     const reachSource = attributes(tags.find(tag => attributes(tag)['data-i18n'] === 'nuevo-reach-source'));
     assert.equal(reachSource.href, 'https://www.nuevofoundation.org/blog/post/1750');
     assert.match(translations.en['nuevo-impact-note'], /workshops and website visits/);
     assert.match(translations.es['nuevo-impact-note'], /talleres y visitas al sitio web/);
     assert.match(translations.en['nuevo-stat2-label'], /6 territories/);
     assert.match(translations.es['nuevo-stat2-label'], /6 territorios/);
+});
+
+test('Comic-Con roles: speaker every year except 2024, when Bea moderated', () => {
+    assert.equal((html.match(/San Diego Comic-Con \(/g) || []).length, 1);
+    assert.match(translations.en['speaking-role-comic-con'], /^Speaker 2021, 2022, 2023, 2025 and 2026\b.*; Moderator 2024$/);
+    assert.match(translations.es['speaking-role-comic-con'], /^Oradora 2021, 2022, 2023, 2025 y 2026\b.*; Moderadora 2024$/);
+    assert.ok(html.includes('<li>Cal Poly San Luis Obispo</li>'));
 });
 
 test('Forbes recognition remains explicitly a shortlist, not a list selection', () => {

@@ -9,11 +9,11 @@ A bilingual personal website for **Bea Mendez Gandica**, Senior Program Manager 
 This website tells the story of Bea Mendez Gandica, a Venezuelan-American technology leader who has dedicated her career to breaking barriers and creating opportunities for underrepresented communities in STEM. Born in San Cristóbal, Venezuela, and now making history in the United States, this portfolio showcases her journey from immigrant to industry leader.
 
 ### Key Highlights
-- **23,737+ students** taught, using the student count on Nuevo Foundation's homepage
+- **23,832+ students** taught, using the student count on Nuevo Foundation's homepage
 - **41 workshop countries and territories** (35 countries + 6 territories), using the detailed 4/13/2026 global reach post
 - **86 countries + 6 territories reached** through workshops and website visits combined, not a workshop attendance count
 - **First Venezuelan-American** to have a statue in the United States (Smithsonian AAAS IF/THEN Collection)
-- **10+ years** at Microsoft as a Program Manager
+- **12+ years** at Microsoft as a Program Manager
 - **Founder & CEO** of Nuevo Foundation (2018-present)
 - **International speaker** and STEM advocate, including GitHub Universe 2026 (Featured Speaker: I made my Octolamp think with GitHub Copilot CLI hooks and How to turn your team's repeated workflows into GitHub Copilot CLI skills)
 
@@ -152,7 +152,7 @@ Bright gold (`--secondary`) and light blue (`--blue-accent`) are too light for s
 
 | Figure | Source and meaning |
 |---|---|
-| 23,737+ students | `https://www.nuevofoundation.org/`, the published student count. Keep the About and Nuevo counters in sync. |
+| 23,832+ students | `https://www.nuevofoundation.org/`, the published student count. Keep the About and Nuevo counters in sync. |
 | 41 workshop countries and territories | `https://www.nuevofoundation.org/blog/post/1750`, dated 4/13/2026: 35 countries + 6 territories. Bea confirmed using this detailed breakdown instead of the homepage's 33 + 6 breakdown. |
 | 86 countries + 6 territories reached | The same post's deduplicated workshop and website-visitor footprint. Do not describe all these locations as places where students were taught. |
 | 7 program languages; 90% say they learned to code | Nuevo Foundation's homepage. The post's languages observed in website analytics measure something different from program languages. |
