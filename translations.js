@@ -58,6 +58,7 @@ const translations = {
     "topic3-desc": "Lessons from founding and scaling Nuevo Foundation",
     "topic4-title": "AI in Film & Reality",
     "topic4-desc": "How AI is changing, from my Comic-Con panels",
+    "talks-formats": "Keynote, panel or fireside chat · In person or virtual · In English or Spanish",
 
     // Photos
     "aria-gallery": "Photos",
@@ -252,6 +253,7 @@ const translations = {
     "topic3-desc": "Lecciones de fundar y escalar Nuevo Foundation",
     "topic4-title": "IA en el cine y la realidad",
     "topic4-desc": "Cómo está cambiando la IA, desde mis paneles en Comic-Con",
+    "talks-formats": "Conferencia magistral, panel o charla íntima · Presencial o virtual · En inglés o español",
 
     // Photos
     "aria-gallery": "Fotos",

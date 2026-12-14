@@ -391,6 +391,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 
 .talks h3 { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; text-transform: uppercase; }
 .talks p { color: var(--text-soft); }
+.talk-formats { margin-top: 32px; font-size: 14px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
 
 /* ===== Photo strip and photo buttons ===== */
 .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
