@@ -170,7 +170,8 @@ The Forbes achievement is a **shortlist recognition and invitation** to the 2019
 ## 📱 Responsive Design
 
 Layout breakpoints:
-- **Navigation**: Collapses into a menu button at 1200px and below, so the longer Spanish labels fit
+- **Navigation**: Collapses into a menu button at 1200px and below, so the longer Spanish labels fit. On short screens the open menu stays one column and scrolls.
+- **Hero**: Fills the screen height. On short screens the name and text get smaller, so the buttons show without scrolling on common laptop and tablet screens.
 - **Phone and small tablet**: 900px and below. The hero photo moves above the name, and grids become one column.
 - **Small phone**: 480px and below. Headings get smaller.
 
@@ -191,9 +192,10 @@ npm run test:browser              # browser tests
 
 **Browser tests** (`tests/browser.test.js`) open the site in a real browser. They check:
 
-- English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths
+- English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths, also with a wide fallback font
+- The hero: the photo is the same size in English and Spanish, and the buttons show without scrolling on common laptop and tablet screens
 - The language switch, its memory, and analytics: page setup never counts as a switch, and each click counts once, with or without Google Analytics
-- The phone menu, including Tab moving into the menu after it opens
+- The phone menu, including Tab moving into the menu after it opens, and one column on short screens
 - The menu when things go wrong: storage blocked, `translations.js` missing, and JavaScript turned off
 - The skip link and main landmark: Tab shows the link, Enter moves focus to the main content, and axe-core landmark checks pass in both languages
 - The photo gallery with a keyboard: every photo opens with Enter or Space, focus stays in the viewer, and closing returns focus to the photo

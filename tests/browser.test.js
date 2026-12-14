@@ -105,7 +105,7 @@ for (const lang of ['en', 'es']) {
 
 // Spanish text is longer. The hero photo must not grow to match it, or Spanish looks zoomed in.
 test('the hero photo is the same size in English and Spanish', async () => {
-    for (const [width, height] of [[1200, 800], [1280, 720], [1440, 900]]) {
+    for (const [width, height] of [[1024, 768], [1200, 800], [1280, 720], [1366, 657], [1440, 900]]) {
         const sizes = {};
         for (const lang of ['en', 'es']) {
             await withPage(`hero-size-${lang}-${width}`, { width, url: `?lang=${lang}` }, async page => {
@@ -119,6 +119,34 @@ test('the hero photo is the same size in English and Spanish', async () => {
         assert.equal(sizes.es, sizes.en, `At ${width}x${height}`);
     }
 });
+
+// Common laptop and tablet screens, after the browser bar takes its space. Uses the wide fallback font as the worst case.
+for (const lang of ['en', 'es']) {
+    test(`${lang}: the hero buttons show without scrolling on laptop and tablet screens`, () =>
+        withPage(`hero-buttons-${lang}`, { url: `?lang=${lang}` }, async page => {
+            await page.addStyleTag({ content: '*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+            for (const [width, height] of [[1024, 768], [1280, 720], [1366, 657], [1440, 780], [1536, 730]]) {
+                await page.setViewportSize({ width, height });
+                const bottom = await page.locator('.hero .actions').evaluate(el => el.getBoundingClientRect().bottom);
+                assert.ok(bottom <= height, `At ${width}x${height} the buttons end at ${Math.round(bottom)}px`);
+            }
+        }));
+}
+
+// A phone turned sideways has little height. The open menu should stay one column and scroll.
+for (const lang of ['en', 'es']) {
+    test(`${lang}: the open phone menu stays one column on short screens`, () =>
+        withPage(`short-menu-${lang}`, { width: 390, url: `?lang=${lang}` }, async page => {
+            for (const [width, height] of [[390, 320], [844, 390]]) {
+                await page.setViewportSize({ width, height });
+                if (await page.locator('.nav-toggle').getAttribute('aria-expanded') !== 'true') await page.click('.nav-toggle');
+                await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'visible' });
+                const links = await page.locator('.nav-menu a').evaluateAll(els => els.map(el => el.getBoundingClientRect()).map(r => ({ left: Math.round(r.left), right: r.right })));
+                assert.equal(new Set(links.map(link => link.left)).size, 1, `At ${width}x${height} the links are in more than one column`);
+                assert.ok(links.every(link => link.right <= width), `At ${width}x${height} a link is off the screen`);
+            }
+        }));
+}
 
 test('the language switch changes the text and URL, and is remembered on the next visit', () =>
     withPage('language-switch', {}, async page => {

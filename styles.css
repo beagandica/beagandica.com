@@ -13,6 +13,12 @@
     --sans: "Barlow", Arial, sans-serif;
     --max: 1240px;
     --nav-height: 72px;
+    /* 1% of the screen height. Uses the visible height on tablets and phones with browser bars, when supported */
+    --vh: 1vh;
+}
+
+@supports (height: 1svh) {
+    :root { --vh: 1svh; }
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -211,8 +217,8 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    /* Tall enough for the longer Spanish text. The photo uses this height too, so it is the same size in both languages */
-    --hero-height: max(calc(88vh - var(--nav-height)), clamp(780px, 30vw + 400px, 880px));
+    /* Fills the screen so the buttons show without scrolling. The photo uses this height too, so it is the same size in both languages */
+    --hero-height: max(calc(100 * var(--vh) - var(--nav-height)), 480px);
     min-height: var(--hero-height);
 }
 
@@ -223,7 +229,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     width: 100%;
     max-width: 680px;
     margin-left: auto;
-    padding: 56px 48px 64px 32px;
+    padding: clamp(24px, calc(5 * var(--vh)), 56px) 48px clamp(32px, calc(6 * var(--vh)), 64px) 32px;
 }
 
 .roles {
@@ -238,7 +244,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .hero-title {
     font-family: var(--display);
     font-weight: 900;
-    font-size: clamp(64px, 9vw, 150px);
+    font-size: clamp(56px, min(9vw, calc(12.5 * var(--vh))), 150px);
     line-height: 0.84;
     text-transform: uppercase;
 }
@@ -260,6 +266,20 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     height: 100%;
     object-fit: cover;
     object-position: 58% 30%;
+}
+
+/* On short screens the hero text gets smaller so the buttons stay on the first screen */
+@media (min-width: 901px) {
+    .hero-line { font-size: clamp(18px, min(1.8vw, calc(2.8 * var(--vh))), 24px); margin-top: clamp(16px, calc(3 * var(--vh)), 28px); }
+    .hero .actions { margin-top: clamp(20px, calc(3.5 * var(--vh)), 32px); }
+}
+
+/* Tablets: give the text more room so the Spanish buttons stay on one row */
+@media (min-width: 901px) and (max-width: 1200px) {
+    .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .hero-text { padding-left: 20px; padding-right: 32px; }
+    .hero-line { max-width: 36ch; }
+    .hero .btn { padding-left: 16px; padding-right: 16px; letter-spacing: 0.04em; }
 }
 
 .hero-cap {
@@ -571,11 +591,12 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px 40px;
+    /* One line on laptops and desktops; wraps on phones */
+    gap: 12px 32px;
     margin: 80px 0 40px;
     font-family: var(--display);
     font-weight: 800;
-    font-size: clamp(28px, 3.6vw, 48px);
+    font-size: clamp(28px, 3.4vw, 44px);
     text-transform: uppercase;
     color: var(--grey);
 }
@@ -675,6 +696,9 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
         left: 0;
         right: 0;
         flex-direction: column;
+        /* One column that scrolls on short screens, such as a phone turned sideways */
+        flex-wrap: nowrap;
+        justify-content: flex-start;
         gap: 0;
         max-height: calc(100dvh - var(--nav-height));
         overflow-y: auto;
@@ -702,6 +726,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
         position: static;
         flex-direction: row;
         flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 8px 20px;
         width: 100%;
         max-height: none;

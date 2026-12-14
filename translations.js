@@ -287,7 +287,7 @@ const translations = {
 
     // Built with AI
     "ai-label": "Hecho con IA",
-    "ai-title": "Lo que creo",
+    "ai-title": "Lo que he creado",
     "project-octolamp-desc": "Una lámpara que se convierte en una luz de estado en tiempo real para GitHub Copilot CLI. También di un taller práctico, <span lang=\"en\">How to turn your team's repeated workflows into GitHub Copilot CLI skills</span>, donde 70 desarrolladores crearon sus propias skills de Copilot CLI.",
     "ai-card3-link1": "Ver",
     "ai-card3-link2": "Código",
