@@ -211,7 +211,9 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    min-height: calc(88vh - var(--nav-height));
+    /* Tall enough for the longer Spanish text. The photo uses this height too, so it is the same size in both languages */
+    --hero-height: max(calc(88vh - var(--nav-height)), clamp(780px, 30vw + 400px, 880px));
+    min-height: var(--hero-height);
 }
 
 .hero-text {
@@ -249,7 +251,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     color: var(--text-soft);
 }
 
-.hero-photo { position: relative; min-height: 420px; }
+.hero-photo { position: relative; align-self: start; height: var(--hero-height); min-height: 420px; }
 
 .hero-photo img {
     position: absolute;

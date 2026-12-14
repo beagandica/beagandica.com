@@ -103,6 +103,23 @@ for (const lang of ['en', 'es']) {
     }
 }
 
+// Spanish text is longer. The hero photo must not grow to match it, or Spanish looks zoomed in.
+test('the hero photo is the same size in English and Spanish', async () => {
+    for (const [width, height] of [[1200, 800], [1280, 720], [1440, 900]]) {
+        const sizes = {};
+        for (const lang of ['en', 'es']) {
+            await withPage(`hero-size-${lang}-${width}`, { width, url: `?lang=${lang}` }, async page => {
+                await page.setViewportSize({ width, height });
+                sizes[lang] = await page.locator('.hero-photo').evaluate(el => {
+                    const box = el.getBoundingClientRect();
+                    return `${Math.round(box.width)}x${Math.round(box.height)}`;
+                });
+            });
+        }
+        assert.equal(sizes.es, sizes.en, `At ${width}x${height}`);
+    }
+});
+
 test('the language switch changes the text and URL, and is remembered on the next visit', () =>
     withPage('language-switch', {}, async page => {
         const link = page.locator('[data-i18n="ai-card3-link1"]');
