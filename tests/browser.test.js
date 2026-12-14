@@ -90,6 +90,19 @@ for (const lang of ['en', 'es']) {
     }
 }
 
+// Tests block web fonts, and Linux and Windows fall back to fonts of different widths.
+// Verdana (Windows) and DejaVu Sans (Linux) are both wide, so this catches layouts that only fit narrow fonts.
+for (const lang of ['en', 'es']) {
+    for (const width of [1280, 1201, 320]) {
+        test(`${lang} at ${width}px stays within the screen with a wide fallback font`, () =>
+            withPage(`wide-font-${lang}-${width}`, { width, url: `?lang=${lang}` }, async page => {
+                await page.addStyleTag({ content: '*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+                const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+                assert.ok(overflow <= 0, `Page is ${overflow}px wider than the screen`);
+            }));
+    }
+}
+
 test('the language switch changes the text and URL, and is remembered on the next visit', () =>
     withPage('language-switch', {}, async page => {
         const link = page.locator('[data-i18n="ai-card3-link1"]');

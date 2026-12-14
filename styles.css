@@ -82,7 +82,7 @@ ul, ol { list-style: none; }
     display: flex;
     align-items: center;
     gap: 24px;
-    height: var(--nav-height);
+    min-height: var(--nav-height);
     padding: 0 32px;
 }
 
@@ -95,11 +95,16 @@ ul, ol { list-style: none; }
     text-transform: uppercase;
     white-space: nowrap;
     margin-right: auto;
+    flex-shrink: 0;
 }
 
+/* The menu wraps instead of pushing the page wider if a fallback font is wider than ours */
 .nav-menu {
     display: flex;
-    gap: 22px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 22px;
+    min-width: 0;
     font-size: 14px;
     font-weight: 500;
     text-transform: uppercase;
@@ -123,6 +128,7 @@ ul, ol { list-style: none; }
     font-weight: 600;
     letter-spacing: 0.08em;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 .lang-toggle:hover { border-color: var(--grey); }
@@ -168,6 +174,8 @@ ul, ol { list-style: none; }
     margin-bottom: 16px;
 }
 
+h1, h2, h3, h4, .quote, .stat-number, .highlight-number { overflow-wrap: break-word; }
+
 h2 {
     font-family: var(--display);
     font-weight: 800;
@@ -202,7 +210,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 /* ===== Hero ===== */
 .hero {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     min-height: calc(88vh - var(--nav-height));
 }
 
@@ -265,7 +273,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 /* ===== Speaking: the lineup ===== */
 .lineup { text-align: center; }
 .lineup h2 { margin-bottom: 64px; }
-.tier { font-family: var(--display); line-height: 1; text-transform: uppercase; }
+.tier { font-family: var(--display); line-height: 1; text-transform: uppercase; overflow-wrap: break-word; }
 .tier + .tier, .tier + h3 + .tier { margin-top: 28px; }
 .t1 { font-size: clamp(56px, 9vw, 128px); font-weight: 900; }
 .t1b { font-size: clamp(44px, 6.6vw, 92px); }
@@ -295,7 +303,9 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     gap: 0.15em 0.9em;
 }
 
-.tier .v { white-space: nowrap; }
+.tier .v { max-width: 100%; }
+/* Keep "Comic-Con" together; without this, phones break the line at its hyphen */
+.t1b .v { white-space: nowrap; }
 
 .role {
     font-family: var(--sans);
@@ -341,7 +351,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .talks li {
     counter-increment: talk;
     display: grid;
-    grid-template-columns: 120px 1fr 1fr;
+    grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr);
     gap: 32px;
     align-items: baseline;
     padding: 32px 0;
@@ -361,7 +371,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .talks p { color: var(--text-soft); }
 
 /* ===== Photo strip and photo buttons ===== */
-.strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .strip .w2 { grid-column: span 2; }
 .strip .w3 { grid-column: span 3; }
 .gallery-item { position: relative; }
@@ -401,7 +411,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 }
 
 /* ===== About ===== */
-.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
 
 .quote {
     font-family: var(--display);
@@ -425,7 +435,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .about-grid p + p { margin-top: 18px; }
 .about-grid strong { color: var(--white); font-weight: 600; }
 
-.nums { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 72px; border-top: 1px solid var(--line); }
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 72px; border-top: 1px solid var(--line); }
 .nums div { padding: 28px 24px 0 0; }
 .nums div + div { padding-left: 24px; border-left: 1px solid var(--line); }
 
@@ -448,7 +458,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     color: var(--grey);
 }
 
-.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 24px; }
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 24px; }
 
 .how h4 {
     margin-bottom: 10px;
@@ -463,7 +473,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .how p { font-size: 17px; color: var(--text-soft); }
 
 /* ===== Two-column lists: Built with AI and Work with me ===== */
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
 .grid-2 article { padding: 32px 32px 32px 0; border-bottom: 1px solid var(--line); }
 .grid-2 article:nth-child(even) { padding-left: 32px; border-left: 1px solid var(--line); }
 .grid-2 h3 { font-family: var(--display); font-weight: 800; font-size: 38px; line-height: 1; text-transform: uppercase; }
@@ -517,11 +527,11 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 /* ===== Nuevo Foundation ===== */
 .nuevo { background: var(--red); color: var(--black); border-top: 0; }
 .nf-logo { display: block; width: auto; height: 72px; margin-bottom: 40px; }
-.nuevo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.nuevo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
 .nuevo p + p { margin-top: 16px; }
 .nuevo-list { margin: 24px 0 0 20px; list-style: disc; font-weight: 500; }
 .nuevo-list li + li { margin-top: 6px; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 3px solid var(--black); }
+.stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 3px solid var(--black); }
 .stats div { padding: 20px 12px 20px 0; border-bottom: 1px solid var(--black); }
 
 .stat-number {
@@ -537,7 +547,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .fine a { font-weight: 600; }
 
 /* ===== Recognition and press ===== */
-.statue { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-bottom: 72px; }
+.statue { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-bottom: 72px; }
 .statue img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 
 .statue h3 {
@@ -552,7 +562,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .statue a { color: var(--red); font-weight: 600; }
 
 .awards { border-top: 1px solid var(--line); }
-.awards li { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.awards li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .awards .y { font-weight: 600; color: var(--red); }
 
 .press-names {
@@ -652,7 +662,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 /* ===== Phone and tablet menu ===== */
 @media (max-width: 1200px) {
     .nav-container { gap: 12px; padding: 0 20px; }
-    .nav-logo { font-size: 22px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .nav-logo { font-size: 22px; min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
     /* The menu button comes before the links in the page so Tab goes straight into the open menu; show it last */
     .nav-toggle { display: flex; flex-shrink: 0; order: 3; }
     .lang-toggle { flex-shrink: 0; order: 2; }
@@ -710,22 +720,20 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     body { font-size: 17px; }
     .wrap { padding: 0 20px; }
     .block { padding: 72px 0; }
-    .hero { grid-template-columns: 1fr; min-height: 0; }
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .hero-photo { order: -1; height: 56vh; min-height: 300px; }
     .hero-photo img { object-position: 62% 25%; }
     .hero-text { max-width: none; padding: 32px 20px 56px; }
     .hero-title { font-size: 64px; }
     .hero-cap { display: none; }
-    .tier .v { white-space: normal; }
-    .t1b .v { white-space: nowrap; }
-    .t2 .v, .t3 .v, .t4 .v { display: block; }
+    .t2, .t3, .t4 { flex-direction: column; align-items: center; }
     .tier .role { display: block; margin-top: 2px; }
-    .talks li { grid-template-columns: 1fr; gap: 8px; }
-    .strip { grid-template-columns: 1fr; }
+    .talks li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .strip { grid-template-columns: minmax(0, 1fr); }
     .strip .w2, .strip .w3 { grid-column: auto; }
     .strip img, .strip .w3 img { height: 340px; }
     .about-grid, .nuevo-grid, .statue { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-    .nums, .how, .grid-2 { grid-template-columns: 1fr; }
+    .nums, .how, .grid-2 { grid-template-columns: minmax(0, 1fr); }
     .nums div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
     .nums div { padding-bottom: 20px; }
     .highlight-number { font-size: 56px; }
@@ -733,7 +741,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     .services h3 { font-size: 30px; }
     .stat-number { font-size: 44px; }
     .nf-logo { width: 100%; max-width: 320px; height: auto; margin-bottom: 28px; }
-    .awards li { grid-template-columns: 1fr; gap: 2px; }
+    .awards li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .press { columns: 1; }
 }
 
