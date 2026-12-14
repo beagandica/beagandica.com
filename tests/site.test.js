@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { readFileSync, existsSync, statSync } = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -60,7 +61,7 @@ test('IDs are unique and internal navigation and local assets resolve', () => {
             if (value.startsWith('#')) {
                 assert.ok(ids.includes(value.slice(1)), `Missing anchor target: ${value}`);
             } else if (!/^[a-z][a-z\d+.-]*:/i.test(value)) {
-                assert.ok(existsSync(path.join(root, decodeURIComponent(value))), `Missing asset: ${value}`);
+                assert.ok(existsSync(path.join(root, decodeURIComponent(value.split('?')[0]))), `Missing asset: ${value}`);
             }
         }
     }
@@ -153,4 +154,19 @@ test('the site deploys only after tests pass, never from pull requests, and neve
     // Workflow-level concurrency stops an older push from deploying after a newer one.
     assert.match(settings, /^concurrency:\n  group: .*'pages-pr-\{0\}'.*\|\| 'pages' \}\}\n  cancel-in-progress: false$/m);
     assert.doesNotMatch(jobs, /^\s+concurrency:/m);
+});
+
+// Browsers keep site files for a while. A version made from each file's contents makes a changed page load its
+// matching styles and scripts instead of an older saved copy. If this fails, update the ?v= value in index.html.
+test('style and script links carry a version that matches the file', () => {
+    const local = tags.map(attributes)
+        .map(attrs => attrs.rel === 'stylesheet' ? attrs.href : attrs.src)
+        .filter(value => value && /\.(css|js)(\?|$)/.test(value) && !/^[a-z][a-z\d+.-]*:/i.test(value));
+    assert.deepEqual(local.map(value => value.split('?')[0]).sort(), ['script.js', 'styles.css', 'translations.js']);
+    for (const value of local) {
+        const [file, query = ''] = value.split('?');
+        const content = readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+        const version = createHash('sha256').update(content).digest('hex').slice(0, 10);
+        assert.equal(new URLSearchParams(query).get('v'), version, `${file} should be linked as ${file}?v=${version}`);
+    }
 });
