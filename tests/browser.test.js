@@ -15,6 +15,7 @@ const types = {
     '.png': 'image/png',
     '.webp': 'image/webp',
     '.gif': 'image/gif',
+    '.svg': 'image/svg+xml',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg'
 };
@@ -89,16 +90,74 @@ for (const lang of ['en', 'es']) {
     }
 }
 
+// Tests block web fonts, and Linux and Windows fall back to fonts of different widths.
+// Verdana (Windows) and DejaVu Sans (Linux) are both wide, so this catches layouts that only fit narrow fonts.
+for (const lang of ['en', 'es']) {
+    for (const width of [1280, 1201, 320]) {
+        test(`${lang} at ${width}px stays within the screen with a wide fallback font`, () =>
+            withPage(`wide-font-${lang}-${width}`, { width, url: `?lang=${lang}` }, async page => {
+                await page.addStyleTag({ content: '*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+                const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+                assert.ok(overflow <= 0, `Page is ${overflow}px wider than the screen`);
+            }));
+    }
+}
+
+// Spanish text is longer. The hero photo must not grow to match it, or Spanish looks zoomed in.
+test('the hero photo is the same size in English and Spanish', async () => {
+    for (const [width, height] of [[1024, 768], [1200, 800], [1280, 720], [1366, 657], [1440, 900]]) {
+        const sizes = {};
+        for (const lang of ['en', 'es']) {
+            await withPage(`hero-size-${lang}-${width}`, { width, url: `?lang=${lang}` }, async page => {
+                await page.setViewportSize({ width, height });
+                sizes[lang] = await page.locator('.hero-photo').evaluate(el => {
+                    const box = el.getBoundingClientRect();
+                    return `${Math.round(box.width)}x${Math.round(box.height)}`;
+                });
+            });
+        }
+        assert.equal(sizes.es, sizes.en, `At ${width}x${height}`);
+    }
+});
+
+// Common laptop and tablet screens, after the browser bar takes its space. Uses the wide fallback font as the worst case.
+for (const lang of ['en', 'es']) {
+    test(`${lang}: the hero buttons show without scrolling on laptop and tablet screens`, () =>
+        withPage(`hero-buttons-${lang}`, { url: `?lang=${lang}` }, async page => {
+            await page.addStyleTag({ content: '*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+            for (const [width, height] of [[1024, 768], [1280, 720], [1366, 657], [1440, 780], [1536, 730]]) {
+                await page.setViewportSize({ width, height });
+                const bottom = await page.locator('.hero .actions').evaluate(el => el.getBoundingClientRect().bottom);
+                assert.ok(bottom <= height, `At ${width}x${height} the buttons end at ${Math.round(bottom)}px`);
+            }
+        }));
+}
+
+// A phone turned sideways has little height. The open menu should stay one column and scroll.
+for (const lang of ['en', 'es']) {
+    test(`${lang}: the open phone menu stays one column on short screens`, () =>
+        withPage(`short-menu-${lang}`, { width: 390, url: `?lang=${lang}` }, async page => {
+            for (const [width, height] of [[390, 320], [844, 390]]) {
+                await page.setViewportSize({ width, height });
+                if (await page.locator('.nav-toggle').getAttribute('aria-expanded') !== 'true') await page.click('.nav-toggle');
+                await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'visible' });
+                const links = await page.locator('.nav-menu a').evaluateAll(els => els.map(el => el.getBoundingClientRect()).map(r => ({ left: Math.round(r.left), right: r.right })));
+                assert.equal(new Set(links.map(link => link.left)).size, 1, `At ${width}x${height} the links are in more than one column`);
+                assert.ok(links.every(link => link.right <= width), `At ${width}x${height} a link is off the screen`);
+            }
+        }));
+}
+
 test('the language switch changes the text and URL, and is remembered on the next visit', () =>
     withPage('language-switch', {}, async page => {
         const link = page.locator('[data-i18n="ai-card3-link1"]');
         await page.click('#lang-toggle');
-        assert.equal(await link.innerText(), 'Ver la sesión →');
+        assert.equal(await link.textContent(), 'Ver');
         assert.equal(new URL(page.url()).searchParams.get('lang'), 'es');
         await page.goto(base, { waitUntil: 'load' });
         assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
         await page.click('#lang-toggle');
-        assert.equal(await link.innerText(), 'Watch the Session →');
+        assert.equal(await link.textContent(), 'Watch');
         assert.equal(new URL(page.url()).searchParams.get('lang'), null);
     }));
 
@@ -112,6 +171,17 @@ test('the phone menu opens, and Escape closes it and returns focus to the menu b
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
         assert.ok(await toggle.evaluate(el => el === document.activeElement), 'Focus should return to the menu button');
     }));
+
+for (const lang of ['en', 'es']) {
+    test(`${lang}: after opening the phone menu with the keyboard, Tab goes to the first menu link`, () =>
+        withPage(`phone-menu-keyboard-${lang}`, { width: 390, url: `?lang=${lang}` }, async page => {
+            await page.locator('.nav-toggle').focus();
+            await page.keyboard.press('Enter');
+            await page.locator('.nav-menu a[href="#speaking"]').waitFor({ state: 'visible' });
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#speaking');
+        }));
+}
 
 test('a gallery photo opens in the photo viewer, and Escape closes it', () =>
     withPage('photo-viewer', {}, async page => {
@@ -182,7 +252,7 @@ test('gallery photos open with the keyboard, keep focus in the viewer, and retur
         const isFocused = locator => locator.evaluate(el => el === document.activeElement);
         const photos = page.locator('.gallery-open');
         const close = page.locator('.lightbox-close');
-        assert.equal(await photos.count(), 7);
+        assert.equal(await photos.count(), 6);
         assert.ok(await photos.evaluateAll(buttons => buttons.every(button => button.tabIndex === 0)), 'Every photo is reachable with Tab');
 
         await photos.first().focus();
@@ -217,11 +287,11 @@ test('Spanish pages use Spanish labels and keep original titles in their own lan
     withPage('spanish-labels', { url: '?lang=es' }, async page => {
         assert.equal(await page.getAttribute('#lightbox', 'aria-label'), 'Visor de fotos');
         assert.equal(await page.getAttribute('.lightbox-close', 'aria-label'), 'Cerrar');
-        assert.equal(await page.locator('[data-i18n="speaking-role-featured"]').innerText(), 'Oradora destacada');
+        assert.equal(await page.locator('[data-i18n="speaking-role-featured"]').textContent(), 'Oradora destacada');
         assert.equal(await page.locator('.skip-link').textContent(), 'Saltar al contenido principal');
         assert.equal(await page.locator('[data-i18n="media-ifthen"]').innerText(), 'Perfil de embajadora y estatua');
-        assert.equal(await page.locator('#speaking a[href*="PjoXOjjwMLs"]').getAttribute('lang'), 'en');
-        assert.equal(await page.locator('h3', { hasText: 'El camino de una joven venezolana' }).getAttribute('lang'), 'es');
+        assert.equal(await page.locator('.press a[href*="PjoXOjjwMLs"]').getAttribute('lang'), 'en');
+        assert.equal(await page.locator('.press a', { hasText: 'El camino de una joven venezolana' }).getAttribute('lang'), 'es');
 
         await page.locator('.gallery-open').first().click();
         await page.evaluate(() => setLanguage('en', { userInitiated: true }));

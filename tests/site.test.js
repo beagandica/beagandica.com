@@ -67,6 +67,10 @@ test('IDs are unique and internal navigation and local assets resolve', () => {
     const toggle = attributes(tags.find(tag => attributes(tag).class === 'nav-toggle'));
     assert.equal(toggle['aria-expanded'], 'false');
     assert.ok(ids.includes(toggle['aria-controls']));
+    // Section links from the earlier design may be bookmarked or shared, so they still need a place to land.
+    for (const id of ['ai', 'expertise', 'achievements', 'media']) {
+        assert.ok(ids.includes(id), `Old section link #${id} has no target`);
+    }
 });
 
 test('the travel guide button uses the working GitHub Pages destination', () => {
@@ -91,18 +95,17 @@ test('impact counters agree and distinguish workshop delivery from global reach'
 });
 
 test('Comic-Con roles: speaker every year except 2024, when Bea moderated', () => {
-    assert.equal((html.match(/San Diego Comic-Con \(/g) || []).length, 1);
-    assert.match(translations.en['speaking-role-comic-con'], /^Speaker 2021, 2022, 2023, 2025 and 2026\b.*; Moderator 2024$/);
-    assert.match(translations.es['speaking-role-comic-con'], /^Oradora 2021, 2022, 2023, 2025 y 2026\b.*; Moderadora 2024$/);
-    assert.ok(html.includes('<li>Cal Poly San Luis Obispo</li>'));
+    assert.equal((html.match(/Comic-Con<\/span><small data-i18n="speaking-role-comic-con">/g) || []).length, 1);
+    assert.equal(translations.en['speaking-role-comic-con'], 'Speaker 2021, 2022, 2023, 2025 and 2026 · Moderator 2024');
+    assert.equal(translations.es['speaking-role-comic-con'], 'Oradora 2021, 2022, 2023, 2025 y 2026 · Moderadora 2024');
+    assert.ok(html.includes('<span class="v">Cal Poly San Luis Obispo</span>'));
 });
 
 test('Forbes recognition remains explicitly a shortlist, not a list selection', () => {
-    assert.match(translations.en['achievement5-title'], /shortlist/i);
-    assert.match(translations.es['achievement5-title'], /preseleccionada/i);
-    for (const lang of ['en', 'es']) {
-        assert.match(translations[lang]['achievement5-desc'], /2019 Forbes Under 30 Summit Europe|Forbes Under 30 Summit Europe de 2019/);
-    }
+    assert.match(translations.en['award-forbes'], /shortlist/i);
+    assert.match(translations.es['award-forbes'], /preseleccionada/i);
+    assert.match(translations.en['award-forbes'], /2019 Forbes Under 30 Summit Europe/);
+    assert.match(translations.es['award-forbes'], /Forbes Under 30 Summit Europe de 2019/);
 });
 
 test('sharing metadata uses the actual domain and absolute image URLs', () => {
