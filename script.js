@@ -1,7 +1,9 @@
 // ===== Language Toggle =====
 // Language is optional. If translations.js fails to load, the English HTML stays and the toggle is hidden.
 const hasTranslations = typeof translations === 'object' && translations !== null;
-const languageStorageKey = 'preferred-lang';
+// Holds only a language the visitor chose. The old 'preferred-lang' key is ignored because
+// earlier versions saved English on every visit, even without a choice.
+const languageStorageKey = 'chosen-lang';
 
 // Some browsers block storage. Saving the language is nice to have, so a blocked read returns null
 // and a blocked write returns false instead of stopping the rest of the page.
@@ -26,8 +28,23 @@ function isSupportedLanguage(lang) {
     return hasTranslations && Object.prototype.hasOwnProperty.call(translations, lang);
 }
 
+// Returns the first site language in the visitor's browser language list, for example 'es' for 'es-MX'.
+function readBrowserLanguage() {
+    try {
+        const list = navigator.languages?.length ? navigator.languages : [navigator.language];
+        for (const tag of list) {
+            const base = String(tag ?? '').toLowerCase().split(/[-_]/)[0];
+            if (isSupportedLanguage(base)) return base;
+        }
+    } catch {
+        // Fall through to the default language.
+    }
+    return null;
+}
+
 // Only a visitor's click counts as a language switch in analytics, never the initial page setup.
-function setLanguage(lang, { userInitiated = false } = {}) {
+// remember: false shows the language without saving it or changing the address, for automatic choices.
+function setLanguage(lang, { userInitiated = false, remember = true } = {}) {
     if (!isSupportedLanguage(lang)) {
         throw new RangeError(`Unsupported language: ${lang}`);
     }
@@ -79,21 +96,20 @@ function setLanguage(lang, { userInitiated = false } = {}) {
 
     // Update HTML lang attribute
     document.documentElement.lang = lang;
-    saveLanguage(lang);
 
     // Update toggle button active state
     document.querySelectorAll('.lang-option').forEach(opt => {
         opt.classList.toggle('active', opt.getAttribute('data-lang') === lang);
     });
 
-    // Update URL with lang parameter
-    const url = new URL(window.location);
-    if (lang === 'en') {
-        url.searchParams.delete('lang');
-    } else {
+    if (remember) {
+        saveLanguage(lang);
+
+        // Keep the choice in the address too, so it survives a reload when storage is blocked.
+        const url = new URL(window.location);
         url.searchParams.set('lang', lang);
+        history.replaceState(null, '', url);
     }
-    history.replaceState(null, '', url);
 
     if (!userInitiated || previousLang === lang) return;
 
@@ -122,13 +138,19 @@ if (hasTranslations) {
     langToggle.hidden = true;
 }
 
-// Apply language on load: URL param > saved preference > default (en).
+// Apply language on load: URL param > saved choice > browser language > default (en).
+// The URL and a saved choice are the visitor's own picks, so they are kept. The browser language and
+// the default are not saved, so the visitor's browser setting can still apply on the next visit.
 // A failure here must not stop the menu and the rest of the page from setting up.
 try {
     if (hasTranslations) {
         const urlLang = new URLSearchParams(window.location.search).get('lang');
-        const lang = [urlLang, readSavedLanguage(), 'en'].find(isSupportedLanguage);
-        setLanguage(lang);
+        const chosenLang = [urlLang, readSavedLanguage()].find(isSupportedLanguage);
+        if (chosenLang) {
+            setLanguage(chosenLang);
+        } else {
+            setLanguage(readBrowserLanguage() ?? 'en', { remember: false });
+        }
     }
 } catch (error) {
     console.error('Language setup failed; showing the English page.', error);

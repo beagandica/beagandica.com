@@ -46,6 +46,7 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 - **Social Sharing**: Open Graph and Twitter Card meta tags
 - **SEO Optimized**: Proper meta descriptions and structured content
 - **Bilingual Content**: English and Spanish text, accessible labels, and metadata
+- **Language Choice**: The page opens in Spanish when the visitor's browser lists Spanish before English. A `?lang=` link or a click on the EN / ES switch wins over that, and only those choices are saved.
 - **Lightweight Photos**: Resized WebP images, lazy-loaded below the hero
 
 ## 💻 Technology Stack
@@ -196,6 +197,7 @@ npm run test:browser              # browser tests
 - English and Spanish load without errors or sideways scrolling at desktop and 320px phone widths, also with a wide fallback font
 - The hero: the photo is the same size in English and Spanish, and the buttons show without scrolling on common laptop and tablet screens
 - The language switch, its memory, and analytics: page setup never counts as a switch, and each click counts once, with or without Google Analytics
+- The browser language: a Spanish browser opens the page in Spanish without saving it or changing the address, and a visitor's own choice still wins
 - The phone menu, including Tab moving into the menu after it opens, and one column on short screens
 - The menu when things go wrong: storage blocked, `translations.js` missing, and JavaScript turned off
 - The skip link and main landmark: Tab shows the link, Enter moves focus to the main content, and axe-core landmark checks pass in both languages

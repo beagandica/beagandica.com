@@ -53,9 +53,10 @@ after(async () => {
 });
 
 // Opens the site with outside requests (fonts, analytics) blocked so results are repeatable,
-// and saves a screenshot to test-results/ if the check fails.
-async function withPage(name, { width = 1280, url = '', setup, javaScriptEnabled = true } = {}, check) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', javaScriptEnabled });
+// and saves a screenshot to test-results/ if the check fails. The browser language is fixed to
+// en-US by default, so a computer set to Spanish gets the same results.
+async function withPage(name, { width = 1280, url = '', setup, javaScriptEnabled = true, locale = 'en-US' } = {}, check) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', javaScriptEnabled, locale });
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
     await setup?.(context);
     const page = await context.newPage();
@@ -158,7 +159,7 @@ test('the language switch changes the text and URL, and is remembered on the nex
         assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
         await page.click('#lang-toggle');
         assert.equal(await link.textContent(), 'Watch');
-        assert.equal(new URL(page.url()).searchParams.get('lang'), null);
+        assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
     }));
 
 test('the phone menu opens, and Escape closes it and returns focus to the menu button', () =>
@@ -243,6 +244,83 @@ test('the language switch still works when analytics is missing', () =>
         await page.click('#lang-toggle');
         assert.equal(await page.evaluate(() => document.documentElement.lang), 'es');
         assert.equal((await languageCounts(page)).custom, 1);
+        assert.deepEqual(problems, []);
+    }));
+
+// Visitors whose browser prefers Spanish see Spanish, unless they chose a language themselves.
+const htmlLang = page => page.evaluate(() => document.documentElement.lang);
+const savedChoice = page => page.evaluate(() => localStorage.getItem('chosen-lang'));
+const setBrowserLanguages = languages => context => context.addInitScript(list => {
+    Object.defineProperty(navigator, 'languages', { configurable: true, get: () => list });
+}, languages);
+
+test('a Spanish browser opens the page in Spanish without saving it, changing the address, or counting a switch', () =>
+    withPage('browser-es', { locale: 'es-MX', setup: countLanguageEvents }, async (page, problems) => {
+        assert.equal(await htmlLang(page), 'es');
+        assert.equal(await page.locator('.skip-link').textContent(), 'Saltar al contenido principal');
+        assert.ok(await page.locator('.lang-option[data-lang="es"]').evaluate(el => el.classList.contains('active')));
+        assert.equal(new URL(page.url()).search, '', 'The address stays the same, so shared links follow each reader\'s browser');
+        assert.equal(await savedChoice(page), null);
+        assert.deepEqual(await languageCounts(page), { ga: 0, custom: 0 });
+        assert.deepEqual(problems, []);
+    }));
+
+test('an English browser and a browser in another language open the page in English', async () => {
+    await withPage('browser-en', { locale: 'en-US' }, async page => {
+        assert.equal(await htmlLang(page), 'en');
+    });
+    await withPage('browser-de', { locale: 'de-DE', setup: setBrowserLanguages(['de-DE', 'fr']) }, async page => {
+        assert.equal(await htmlLang(page), 'en');
+    });
+});
+
+test('the first site language in the browser list wins', async () => {
+    await withPage('browser-fr-es', { setup: setBrowserLanguages(['fr-FR', 'es-419', 'en']) }, async page => {
+        assert.equal(await htmlLang(page), 'es');
+    });
+    await withPage('browser-fr-en', { setup: setBrowserLanguages(['fr-FR', 'en-GB', 'es']) }, async page => {
+        assert.equal(await htmlLang(page), 'en');
+    });
+});
+
+test('a visitor\'s own choice beats the browser language', () =>
+    withPage('browser-es-choice', { locale: 'es-ES', setup: countLanguageEvents }, async page => {
+        assert.equal(await htmlLang(page), 'es');
+        await page.click('#lang-toggle');
+        assert.equal(await htmlLang(page), 'en');
+        assert.equal(await savedChoice(page), 'en');
+        assert.deepEqual(await languageCounts(page), { ga: 1, custom: 1 }, 'The click counts once');
+
+        await page.goto(base, { waitUntil: 'load' });
+        assert.equal(await htmlLang(page), 'en', 'The saved choice wins on the next visit');
+        await page.evaluate(() => localStorage.clear());
+        await page.goto(`${base}?lang=en`, { waitUntil: 'load' });
+        assert.equal(await htmlLang(page), 'en', 'A ?lang= link wins');
+    }));
+
+test('English saved by older versions of the site does not block the browser language', () =>
+    withPage('browser-es-old-key', {
+        locale: 'es-MX',
+        setup: context => context.addInitScript(() => localStorage.setItem('preferred-lang', 'en'))
+    }, async page => {
+        assert.equal(await htmlLang(page), 'es');
+    }));
+
+test('a Spanish browser still gets Spanish when storage is blocked, and a click on English survives a reload', () =>
+    withPage('browser-es-storage-blocked', {
+        locale: 'es-MX',
+        setup: context => context.addInitScript(() => {
+            Object.defineProperty(window, 'localStorage', {
+                configurable: true,
+                get() { throw new DOMException('The operation is insecure.', 'SecurityError'); }
+            });
+        })
+    }, async (page, problems) => {
+        assert.equal(await htmlLang(page), 'es');
+        await page.click('#lang-toggle');
+        assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
+        await page.reload({ waitUntil: 'load' });
+        assert.equal(await htmlLang(page), 'en', 'The address keeps the choice when storage cannot');
         assert.deepEqual(problems, []);
     }));
 
