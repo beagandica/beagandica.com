@@ -353,7 +353,7 @@ test('if translations fail to load, the English page and the menu still work', (
     withPage('translations-missing', {
         width: 390,
         url: '?lang=es',
-        setup: context => context.route(`${base}translations.js`, route => route.abort())
+        setup: context => context.route(url => url.pathname === '/translations.js', route => route.abort())
     }, async (page, problems) => {
         assert.deepEqual(problems, []);
         assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');

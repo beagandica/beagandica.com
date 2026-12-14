@@ -145,6 +145,7 @@ Never use purple anywhere on the site.
 
 ### Content
 - **Text Content**: Keep the English HTML fallback in `index.html` and both dictionaries in `translations.js` in sync. New `data-i18n`, `data-i18n-alt`, and `data-i18n-aria` keys need entries in both languages.
+- **Styles and Scripts**: `index.html` links `styles.css`, `translations.js`, and `script.js` with a `?v=` version made from each file's contents. After you change one of these files, update its `?v=` value. The site tests fail and show the right value if you forget. This makes a new page load its matching files instead of older copies saved in the browser. A browser that still has the old page saved can mix files for up to 10 minutes, until its copy expires.
 - **Images**: Keep originals in `assets/images/`. The page uses WebP copies with EXIF orientation applied, a maximum edge of 1600 pixels (960 for the About photo), quality 82, and encoding method 6. Update `width` and `height` in HTML when replacing a photo. Every image below the hero uses lazy loading; the hero does not. Social previews retain the original PNG at an absolute URL.
 - **Social Links**: Update the connect section with your preferred contact methods
 - **Travel Guides**: The Wanderly "Guides" link points to `https://beagandica.github.io/beaglobaltraveler/`.
@@ -188,7 +189,7 @@ npm ci                            # one time: installs the browser test tools
 npm run test:browser              # browser tests
 ```
 
-**Site tests** (`tests/site.test.js`) check translation coverage and English fallback consistency, local assets and anchor targets, the travel guide destination, sharing metadata, a combined page-photo budget below 1 MB, and the deploy rules in the workflow.
+**Site tests** (`tests/site.test.js`) check translation coverage and English fallback consistency, local assets and anchor targets, the travel guide destination, sharing metadata, a combined page-photo budget below 1 MB, style and script versions that match their files, and the deploy rules in the workflow.
 
 **Browser tests** (`tests/browser.test.js`) open the site in a real browser. They check:
 
