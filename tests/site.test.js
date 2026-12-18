@@ -125,6 +125,24 @@ test('sharing metadata uses the actual domain and absolute image URLs', () => {
     }
 });
 
+// Search engines skip the whole block if the JSON is broken, so check it parses and points at this site.
+test('search engine profile data is valid and matches the page', () => {
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(blocks.length, 1);
+    const person = JSON.parse(blocks[0][1]);
+    assert.equal(person['@context'], 'https://schema.org');
+    assert.equal(person['@type'], 'Person');
+    assert.equal(person.name, 'Bea Mendez Gandica');
+    assert.equal(person.url, attributes(tags.find(tag => attributes(tag).rel === 'canonical')).href);
+    const image = new URL(person.image);
+    assert.equal(image.origin, 'https://beagandica.com');
+    assert.ok(existsSync(path.join(root, decodeURIComponent(image.pathname.slice(1)))));
+    assert.ok(person.sameAs.length > 0);
+    for (const link of person.sameAs) {
+        assert.equal(new URL(link).protocol, 'https:');
+    }
+});
+
 test('page photos stay below 1 MB combined and below-the-fold images load lazily', () => {
     const images = tags.filter(tag => tag.startsWith('<img ')).map(attributes).filter(img => img.src);
     const photos = images.filter(img => img.src.endsWith('.webp'));

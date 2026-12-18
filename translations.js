@@ -1,11 +1,11 @@
 const translations = {
   en: {
     // Page title and sharing
-    "meta-title": "Bea Mendez Gandica | Product leader, founder & speaker",
-    "meta-description": "Bea Mendez Gandica, Senior Program Manager at Microsoft and founder of Nuevo Foundation. Building cloud platforms and open learning resources that widen access.",
-    "meta-og-title": "Bea Mendez Gandica | Product leader, founder & speaker",
-    "meta-og-description": "I build platforms that widen access. Senior Program Manager at Microsoft, founder of Nuevo Foundation, and speaker on technology and opportunity.",
-    "meta-twitter-title": "Bea Mendez Gandica | Product leader, founder & speaker",
+    "meta-title": "Bea Mendez Gandica | Technology leader, founder & speaker",
+    "meta-description": "Bea Mendez Gandica, Senior Program Manager at Microsoft and founder of Nuevo Foundation. Building cloud platforms, AI tools, and open learning resources that widen access.",
+    "meta-og-title": "Bea Mendez Gandica | Technology leader, founder & speaker",
+    "meta-og-description": "I build platforms that widen access. Senior Program Manager at Microsoft, founder of Nuevo Foundation, and speaker on technology, AI, and opportunity.",
+    "meta-twitter-title": "Bea Mendez Gandica | Technology leader, founder & speaker",
     "meta-twitter-description": "I build platforms that widen access. Senior Program Manager at Microsoft and founder of Nuevo Foundation.",
     "skip-link": "Skip to main content",
 
@@ -21,8 +21,8 @@ const translations = {
     "aria-nav-toggle": "Toggle navigation",
 
     // Hero
-    "hero-tagline": "Speaker · Builder · Founder",
-    "hero-subtitle": "I build platforms that widen access. I speak about diversity in tech, the immigrant STEM journey, and opening doors for the next generation.",
+    "hero-tagline": "Technology Leader · Builder · Founder · Speaker",
+    "hero-subtitle": "I build platforms that widen access. From cloud infrastructure and AI to classrooms around the world, I build technology, lead teams, and open doors for more people.",
     "hero-btn-speak": "Invite me to speak",
     "hero-btn-work": "See my work",
     "aria-hero-img": "Bea speaking on stage at Microsoft Aspire Talks",
@@ -35,6 +35,8 @@ const translations = {
     "speaking-role-comic-con": "Speaker 2021, 2022, 2023, 2025 and 2026 · Moderator 2024",
     "speaking-comic-con-topics": "Bringing computer science topics to the table",
     "speaking-role-keynote": "Keynote",
+    "speaking-role-panelist": "Panelist",
+    "speaking-role-closing-panel": "Closing panel",
     "speaking-cat2": "Universities",
     "speaking-role-distinguished-citizen": "Distinguished Citizen 2023",
     "speaking-role-commencement": "Commencement Speaker 2019",
@@ -95,7 +97,9 @@ const translations = {
     // Built with AI
     "ai-label": "Built with AI",
     "ai-title": "What I make",
-    "project-octolamp-desc": "A lamp that turns into a live status light for GitHub Copilot CLI. I also ran a hands-on lab, <span lang=\"en\">How to turn your team's repeated workflows into GitHub Copilot CLI skills</span>, where 70 developers built their own Copilot CLI skills.",
+    "project-octolamp-desc": "I used GitHub Copilot CLI hooks to turn an Octolamp into a live status light: green while Copilot works, white when idle, and red on errors. Lamp design by Martin Woodward.",
+    "project-skills-lab-title": "Copilot CLI Skills Lab",
+    "project-skills-lab-desc": "I ran a hands-on lab, <span lang=\"en\">How to turn your team's repeated workflows into GitHub Copilot CLI skills</span>, where 70 developers built their own Copilot CLI skills.",
     "ai-card3-link1": "Watch",
     "ai-card3-link2": "Code",
     "project-tag-open-source": "Open source",
@@ -120,7 +124,7 @@ const translations = {
     "expertise-card1-skill1": "Azure Cloud Services",
     "expertise-card1-skill2": "Security Engineering",
     "expertise-card1-skill3": "Cross-team Collaboration",
-    "expertise-card1-skill4": "Agile/Scrum Leadership",
+    "expertise-card1-skill4": "AI Adoption & Automation",
     "expertise-card2-title": "Keynotes & Speaking",
     "expertise-card2-desc": "I talk about diversity in tech, my path as an immigrant in STEM, and building a career with purpose. I speak at conferences, company events, and universities. Most recently, I was a featured speaker at GitHub Universe 2026.",
     "expertise-card2-skill1": "Keynote Addresses",
@@ -196,11 +200,11 @@ const translations = {
 
   es: {
     // Page title and sharing
-    "meta-title": "Bea Mendez Gandica | Líder de producto, fundadora y conferencista",
-    "meta-description": "Bea Mendez Gandica, Gerente Sénior de Programas en Microsoft y fundadora de Nuevo Foundation. Creo plataformas y recursos educativos que abren oportunidades.",
-    "meta-og-title": "Bea Mendez Gandica | Líder de producto, fundadora y conferencista",
-    "meta-og-description": "Creo plataformas que abren oportunidades. Gerente Sénior de Programas en Microsoft, fundadora de Nuevo Foundation y conferencista sobre tecnología y oportunidades.",
-    "meta-twitter-title": "Bea Mendez Gandica | Líder de producto, fundadora y conferencista",
+    "meta-title": "Bea Mendez Gandica | Líder en tecnología, fundadora y conferencista",
+    "meta-description": "Bea Mendez Gandica, Gerente Sénior de Programas en Microsoft y fundadora de Nuevo Foundation. Creo plataformas en la nube, herramientas de IA y recursos educativos que abren oportunidades.",
+    "meta-og-title": "Bea Mendez Gandica | Líder en tecnología, fundadora y conferencista",
+    "meta-og-description": "Creo plataformas que abren oportunidades. Gerente Sénior de Programas en Microsoft, fundadora de Nuevo Foundation y conferencista sobre tecnología, IA y oportunidades.",
+    "meta-twitter-title": "Bea Mendez Gandica | Líder en tecnología, fundadora y conferencista",
     "meta-twitter-description": "Creo plataformas que abren oportunidades. Gerente Sénior de Programas en Microsoft y fundadora de Nuevo Foundation.",
     "skip-link": "Saltar al contenido principal",
 
@@ -216,8 +220,8 @@ const translations = {
     "aria-nav-toggle": "Alternar navegación",
 
     // Hero
-    "hero-tagline": "Oradora · Creadora · Fundadora",
-    "hero-subtitle": "Creo plataformas que abren oportunidades. Hablo sobre diversidad en tecnología, el camino STEM del inmigrante y cómo abrir puertas a la próxima generación.",
+    "hero-tagline": "Líder en tecnología · Creadora · Fundadora · Oradora",
+    "hero-subtitle": "Creo plataformas que abren oportunidades. Desde la infraestructura en la nube y la IA hasta las aulas de todo el mundo, creo tecnología, lidero equipos y abro puertas a más personas.",
     "hero-btn-speak": "Invítame a dar una charla",
     "hero-btn-work": "Ver mi trabajo",
     "aria-hero-img": "Bea hablando en el escenario de Microsoft Aspire Talks",
@@ -230,6 +234,8 @@ const translations = {
     "speaking-role-comic-con": "Oradora 2021, 2022, 2023, 2025 y 2026 · Moderadora 2024",
     "speaking-comic-con-topics": "Con temas de ciencias de la computación",
     "speaking-role-keynote": "Conferencia magistral",
+    "speaking-role-panelist": "Panelista",
+    "speaking-role-closing-panel": "Panel de cierre",
     "speaking-cat2": "Universidades",
     "speaking-role-distinguished-citizen": "Ciudadana Distinguida 2023",
     "speaking-role-commencement": "Oradora de graduación 2019",
@@ -290,7 +296,9 @@ const translations = {
     // Built with AI
     "ai-label": "Hecho con IA",
     "ai-title": "Lo que he creado",
-    "project-octolamp-desc": "Una lámpara que se convierte en una luz de estado en tiempo real para GitHub Copilot CLI. También di un taller práctico, <span lang=\"en\">How to turn your team's repeated workflows into GitHub Copilot CLI skills</span>, donde 70 desarrolladores crearon sus propias skills de Copilot CLI.",
+    "project-octolamp-desc": "Usé hooks de GitHub Copilot CLI para convertir una Octolamp en una luz de estado en tiempo real: verde mientras Copilot trabaja, blanca en reposo y roja cuando hay errores. Diseño de la lámpara de Martin Woodward.",
+    "project-skills-lab-title": "Taller de skills de Copilot CLI",
+    "project-skills-lab-desc": "Di un taller práctico, <span lang=\"en\">How to turn your team's repeated workflows into GitHub Copilot CLI skills</span>, donde 70 desarrolladores crearon sus propias skills de Copilot CLI.",
     "ai-card3-link1": "Ver",
     "ai-card3-link2": "Código",
     "project-tag-open-source": "Código abierto",
@@ -315,7 +323,7 @@ const translations = {
     "expertise-card1-skill1": "Servicios en la nube de Azure",
     "expertise-card1-skill2": "Ingeniería de seguridad",
     "expertise-card1-skill3": "Colaboración entre equipos",
-    "expertise-card1-skill4": "Liderazgo Agile/Scrum",
+    "expertise-card1-skill4": "Adopción de IA y automatización",
     "expertise-card2-title": "Conferencias magistrales",
     "expertise-card2-desc": "Hablo sobre diversidad en tecnología, mi camino como inmigrante en STEM y cómo construir una carrera con propósito. Doy charlas en conferencias, eventos corporativos y universidades. Recientemente fui oradora destacada en GitHub Universe 2026.",
     "expertise-card2-skill1": "Discursos principales",

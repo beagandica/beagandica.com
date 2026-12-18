@@ -282,6 +282,12 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     .hero .btn { padding-left: 16px; padding-right: 16px; letter-spacing: 0.04em; }
 }
 
+/* Small laptops: the Spanish buttons are longer, so keep them compact and on one row */
+@media (min-width: 1201px) and (max-width: 1365px) {
+    html[lang="es"] .hero-text { padding-right: 24px; }
+    html[lang="es"] .hero .btn { padding-left: 16px; padding-right: 16px; letter-spacing: 0.04em; }
+}
+
 .hero-cap {
     position: absolute;
     right: 0;
@@ -501,6 +507,9 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .grid-2 article:nth-child(even) { padding-left: 32px; border-left: 1px solid var(--line); }
 .grid-2 h3 { font-family: var(--display); font-weight: 800; font-size: 38px; line-height: 1; text-transform: uppercase; }
 .grid-2 p { font-size: 17px; color: var(--text-soft); }
+/* An odd last card spans both columns so the grid has no empty half-row */
+.grid-2 article:last-child:nth-child(odd) { grid-column: 1 / -1; padding-right: 0; }
+.grid-2 article:last-child:nth-child(odd) p { max-width: 72ch; }
 
 .tag { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .built .tag { color: var(--grey); }
