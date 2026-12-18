@@ -126,7 +126,7 @@ for (const lang of ['en', 'es']) {
     test(`${lang}: the hero buttons show without scrolling on laptop and tablet screens`, () =>
         withPage(`hero-buttons-${lang}`, { url: `?lang=${lang}` }, async page => {
             await page.addStyleTag({ content: '*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
-            for (const [width, height] of [[1024, 768], [1280, 720], [1366, 657], [1440, 780], [1536, 730]]) {
+            for (const [width, height] of [[1024, 768], [1201, 680], [1280, 680], [1280, 720], [1366, 657], [1440, 780], [1536, 730]]) {
                 await page.setViewportSize({ width, height });
                 const bottom = await page.locator('.hero .actions').evaluate(el => el.getBoundingClientRect().bottom);
                 assert.ok(bottom <= height, `At ${width}x${height} the buttons end at ${Math.round(bottom)}px`);
