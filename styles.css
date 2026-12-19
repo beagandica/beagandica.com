@@ -516,9 +516,10 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 .built h3 { margin: 10px 0 14px; }
 .built .stack { margin-top: 12px; font-size: 14px; color: var(--grey); }
 
-.built .links {
+.built .links, .services .links {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 8px 20px;
     margin-top: 16px;
     font-size: 15px;
     font-weight: 600;
@@ -526,8 +527,8 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     text-transform: uppercase;
 }
 
-.built .links a { color: var(--red); text-decoration: none; border-bottom: 2px solid var(--red); }
-.built .links a:hover { color: var(--white); border-color: var(--white); }
+.built .links a, .services .links a { overflow-wrap: anywhere; color: var(--red); text-decoration: none; border-bottom: 2px solid var(--red); }
+.built .links a:hover, .services .links a:hover { color: var(--white); border-color: var(--white); }
 
 .hours { margin-top: 48px; font-size: 18px; color: var(--text-soft); }
 

@@ -28,7 +28,7 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 ### 🎯 Content Sections
 - **Hero**: Name, roles, and a photo from Microsoft Aspire Talks
 - **The lineup (Speaking)**: Conferences, universities, and Microsoft and media work, sized like a festival poster
-- **Talks I give**: Four talk topics, plus the formats and languages they come in
+- **Talks I give**: Technical and personal talk topics, kept high-level, plus the formats and languages they come in
 - **Photos**: A strip of event photos that open in a photo viewer
 - **About**: Personal story, key numbers, and three leadership lessons
 - **Built with AI**: Projects with links to try them or see the code
