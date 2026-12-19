@@ -367,7 +367,7 @@ test('Spanish pages use Spanish labels and keep original titles in their own lan
         assert.equal(await page.getAttribute('.lightbox-close', 'aria-label'), 'Cerrar');
         assert.equal(await page.locator('[data-i18n="speaking-role-featured"]').textContent(), 'Oradora destacada');
         assert.equal(await page.locator('.skip-link').textContent(), 'Saltar al contenido principal');
-        assert.equal(await page.locator('[data-i18n="media-ifthen"]').innerText(), 'Perfil de embajadora y estatua');
+        assert.equal(await page.locator('[data-i18n="media-marie-claire"]').innerText(), 'En la edición de marzo de 2020');
         assert.equal(await page.locator('.press a[href*="PjoXOjjwMLs"]').getAttribute('lang'), 'en');
         assert.equal(await page.locator('.press a', { hasText: 'El camino de una joven venezolana' }).getAttribute('lang'), 'es');
 
