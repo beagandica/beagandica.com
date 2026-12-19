@@ -69,8 +69,8 @@ ul, ol { list-style: none; }
 
 .skip-link:focus { transform: none; }
 
-/* The main area only takes focus so the next Tab starts there; it doesn't need a ring around the whole page */
-#main-content:focus { outline: none; }
+/* The main area and section headings only take focus so the next Tab starts there; they don't need a ring */
+[tabindex="-1"]:focus { outline: none; }
 
 /* ===== Navigation ===== */
 .navbar {
@@ -543,18 +543,6 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
 
 .services h3 { margin-bottom: 12px; font-size: 36px; }
 
-.skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin-top: 14px;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--red);
-}
-
 .work-cta { margin-top: 40px; }
 
 /* ===== Nuevo Foundation ===== */
@@ -759,7 +747,7 @@ h2.eyebrow { line-height: 1.55; margin-bottom: 32px; }
     .wrap { padding: 0 20px; }
     .block { padding: 72px 0; }
     .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .hero-photo { order: -1; height: 56vh; min-height: 300px; }
+    .hero-photo { height: 56vh; min-height: 300px; }
     .hero-photo img { object-position: 62% 25%; }
     .hero-text { max-width: none; padding: 32px 20px 56px; }
     .hero-title { font-size: 64px; }
