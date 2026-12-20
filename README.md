@@ -32,7 +32,7 @@ This website tells the story of Bea Mendez Gandica, a Venezuelan-American techno
 - **Photos**: A strip of event photos that open in a photo viewer
 - **About**: Personal story, key numbers, and three leadership lessons
 - **Built with AI**: Projects with links to try them or see the code
-- **Work with me**: Services and skills
+- **Work with me**: Program management, STEM workshops and mentorship
 - **Nuevo Foundation**: The nonprofit, its numbers, and their sources
 - **Recognition**: The statue, awards, and press
 - **Contact**: LinkedIn, Linktree, and Instagram

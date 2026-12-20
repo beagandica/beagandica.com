@@ -217,9 +217,12 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 behavior: reducedMotion.matches ? 'auto' : 'smooth'
             });
 
-            // Move keyboard focus with the skip link so the next Tab starts inside the main content.
-            if (target.hasAttribute('tabindex')) {
-                target.focus({ preventScroll: true });
+            // Move keyboard focus to where the link points, so the next Tab starts there.
+            // Sections get focus on their heading, so screen readers announce a short name.
+            if (target !== document.documentElement && target.getAttribute('aria-hidden') !== 'true') {
+                const focusTarget = target.hasAttribute('tabindex') ? target : (target.querySelector('h1, h2') || target);
+                if (!focusTarget.hasAttribute('tabindex')) focusTarget.setAttribute('tabindex', '-1');
+                focusTarget.focus({ preventScroll: true });
             }
         }
     });

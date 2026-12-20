@@ -134,6 +134,20 @@ for (const lang of ['en', 'es']) {
         }));
 }
 
+// Phones show the hero text before the photo, so the main button shows without scrolling on common phones
+// (the height left after the browser bars). Uses the wide fallback font as the worst case.
+for (const lang of ['en', 'es']) {
+    test(`${lang}: the main hero button shows without scrolling on common phones`, () =>
+        withPage(`hero-phone-${lang}`, { width: 390, url: `?lang=${lang}` }, async page => {
+            await page.addStyleTag({ content: '*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+            for (const [width, height] of [[390, 664], [412, 740]]) {
+                await page.setViewportSize({ width, height });
+                const bottom = await page.locator('.hero .btn-red').evaluate(el => el.getBoundingClientRect().bottom);
+                assert.ok(bottom <= height, `At ${width}x${height} the button ends at ${Math.round(bottom)}px`);
+            }
+        }));
+}
+
 // A phone turned sideways has little height. The open menu should stay one column and scroll.
 for (const lang of ['en', 'es']) {
     test(`${lang}: the open phone menu stays one column on short screens`, () =>
@@ -183,6 +197,25 @@ for (const lang of ['en', 'es']) {
             assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#speaking');
         }));
 }
+
+// Menu links move keyboard focus to the section heading, so the next Tab continues from that section.
+test('a menu link moves keyboard focus to that section, on desktop and in the phone menu', async () => {
+    await withPage('nav-focus-desktop', {}, async page => {
+        await page.locator('.nav-menu a[href="#built"]').focus();
+        await page.keyboard.press('Enter');
+        assert.deepEqual(await page.evaluate(() => [document.activeElement.tagName, document.activeElement.closest('section')?.id]), ['H2', 'built']);
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.closest('section')?.id), 'built');
+    });
+    await withPage('nav-focus-phone', { width: 390 }, async page => {
+        await page.locator('.nav-toggle').click();
+        await page.locator('.nav-menu a[href="#about"]').waitFor({ state: 'visible' });
+        await page.locator('.nav-menu a[href="#about"]').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator('.nav-toggle').getAttribute('aria-expanded'), 'false');
+        assert.equal(await page.evaluate(() => document.activeElement.closest('section')?.id), 'about');
+    });
+});
 
 test('a gallery photo opens in the photo viewer, and Escape closes it', () =>
     withPage('photo-viewer', {}, async page => {
